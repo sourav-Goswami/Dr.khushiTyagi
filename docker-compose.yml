@@ -63,7 +63,8 @@ services:
       GEOIP_DATABASE: /geoip/dbip-city-lite.mmdb
     volumes:
       - ./geoip:/geoip:ro
-    mem_limit: 1536m
+    # The JVM's 2 GB heap (backend/Dockerfile) plus its own overhead and pg_dump during backups.
+    mem_limit: 3g
 
   web:
     build:

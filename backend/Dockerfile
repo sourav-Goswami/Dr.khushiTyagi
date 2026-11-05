@@ -24,7 +24,9 @@ ARG BUILD_NUMBER=dev
 ARG BUILD_SHA=dev
 ARG BUILD_TIME=
 ENV BUILD_NUMBER=$BUILD_NUMBER BUILD_SHA=$BUILD_SHA BUILD_TIME=$BUILD_TIME
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseG1GC -Duser.timezone=UTC"
+# A fixed heap, held from startup. Besides steady performance, this keeps the VM's memory use above 20%: Oracle can
+# reclaim an Always Free instance when CPU, network and memory all stay under 20% for 7 days.
+ENV JAVA_OPTS="-Xms2g -Xmx2g -XX:+AlwaysPreTouch -XX:+UseG1GC -Duser.timezone=UTC"
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD wget -qO- http://localhost:8080/actuator/health/readiness || exit 1
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

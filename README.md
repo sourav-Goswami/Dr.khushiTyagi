@@ -284,6 +284,9 @@ The production stack runs on an OCI Always Free Ampere A1 VM:
   `/home/ubuntu/postgres-mount`, outside Docker, owned by Postgres (uid 70, mode 700), so use `sudo` to look inside. On a
   new server, create it first with `sudo install -d -o 70 -g 70 -m 700 /home/ubuntu/postgres-mount`: the stack won't
   start without the folder, and deploys stop if it holds no database.
+* **Staying Always Free:** Oracle can reclaim an instance when CPU, network and memory all stay under 20% for 7 days. The
+  API holds a fixed 2 GB heap, which keeps memory use above that line. Check `MemoryUtilization` in OCI Monitoring after
+  changing it.
 * **Backups** are run by the API (`backup/`): a gzip `pg_dump` uploaded to object storage on the schedule set in
   *Admin → Backups* (days, time, bucket, folder, how many copies to keep — older ones are deleted after each
   success), or on demand with "Back up now". Every run is recorded (`backup_runs`); copies can be downloaded or
