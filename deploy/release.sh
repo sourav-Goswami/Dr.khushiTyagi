@@ -34,6 +34,11 @@ clean_up() {
 test -f "$TARGET/.env" || { echo "::error::Missing $TARGET/.env"; exit 1; }
 cd "$TARGET"
 
+# Never start against an empty folder: Postgres would create a blank database. Only root and Postgres can read it.
+data_dir="$(grep -E '^POSTGRES_DATA_DIR=' .env | cut -d= -f2- | tr -d '"' || true)"
+data_dir="${data_dir:-/home/ubuntu/postgres-mount}"
+sudo -n test -f "$data_dir/PG_VERSION" || { echo "::error::No database found in $data_dir"; exit 1; }
+
 step "Back up the database"
 mkdir -p "$BACKUPS"
 file="$BACKUPS/before-build-$BUILD_NUMBER-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
