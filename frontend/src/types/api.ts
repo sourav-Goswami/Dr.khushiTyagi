@@ -472,6 +472,17 @@ export interface AuditEvent {
 
 export type LeadType = 'CONTACT' | 'CALLBACK';
 export type LeadStatus = 'NEW' | 'CONTACTED' | 'CLOSED';
+export type LeadOutcome = 'INVESTED' | 'INTERESTED_LATER' | 'NOT_INTERESTED' | 'NOT_REACHABLE' | 'WRONG_DETAILS' | 'OTHER';
+export type LeadChannel = 'PHONE' | 'WHATSAPP' | 'EMAIL' | 'IN_PERSON';
+
+export interface ClosingReport {
+  outcome: LeadOutcome;
+  channel: LeadChannel;
+  note: string;
+  followUpOn?: string;
+  closedAt: string;
+  closedBy: string;
+}
 
 export interface Lead {
   id: string;
@@ -482,6 +493,7 @@ export interface Lead {
   type: LeadType;
   status: LeadStatus;
   createdAt: string;
+  closingReport?: ClosingReport;
 }
 
 /** A piece of public-site copy in both languages; a blank Hindi version falls back to English. */

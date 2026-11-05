@@ -2,8 +2,11 @@ package com.mittimoney.lead.web;
 
 import com.mittimoney.lead.application.LeadService;
 import com.mittimoney.lead.domain.Lead;
+import com.mittimoney.lead.domain.LeadChannel;
+import com.mittimoney.lead.domain.LeadOutcome;
 import com.mittimoney.lead.domain.LeadStatus;
 import com.mittimoney.lead.domain.LeadType;
+import com.mittimoney.shared.security.AuthenticatedUser;
 import com.mittimoney.shared.security.ClientIp;
 import com.mittimoney.shared.web.PageRequests;
 import com.mittimoney.shared.web.PageResponse;
@@ -17,16 +20,19 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
@@ -53,6 +59,13 @@ public class LeadController {
         return LeadResponse.from(leadService.changeStatus(id, request.status()));
     }
 
+    /** Closes the lead with a report of what happened; on a closed lead it replaces the report. */
+    @PutMapping("/api/manage/leads/{id}/closing-report")
+    public LeadResponse close(@AuthenticationPrincipal AuthenticatedUser actor, @PathVariable UUID id,
+                              @Valid @RequestBody ClosingReportRequest request) {
+        return LeadResponse.from(leadService.close(actor, id, request.outcome(), request.channel(), request.note(), request.followUpOn()));
+    }
+
     public record CaptureLead(@NotBlank @Size(max = 120) String name,
                               @NotBlank @Email @Size(max = 160) String email,
                               @Pattern(regexp = UserRequests.PHONE_PATTERN, message = "Enter a valid phone number") String phone,
@@ -63,12 +76,23 @@ public class LeadController {
     public record ChangeStatus(@NotNull LeadStatus status) {
     }
 
+    public record ClosingReportRequest(@NotNull LeadOutcome outcome, @NotNull LeadChannel channel,
+                                       @NotBlank @Size(max = 2000) String note, LocalDate followUpOn) {
+    }
+
+    public record ClosingReport(LeadOutcome outcome, LeadChannel channel, String note, LocalDate followUpOn,
+                                Instant closedAt, String closedBy) {
+    }
+
+    /** {@code closingReport} is absent on leads never closed with one; a reopened lead still shows its last report. */
     public record LeadResponse(UUID id, String name, String email, String phone, String message, LeadType type,
-                               LeadStatus status, Instant createdAt) {
+                               LeadStatus status, Instant createdAt, ClosingReport closingReport) {
 
         static LeadResponse from(Lead lead) {
+            ClosingReport report = lead.getCloseOutcome() == null ? null : new ClosingReport(lead.getCloseOutcome(),
+                    lead.getCloseChannel(), lead.getCloseNote(), lead.getFollowUpOn(), lead.getClosedAt(), lead.getClosedBy());
             return new LeadResponse(lead.getId(), lead.getName(), lead.getEmail(), lead.getPhone(), lead.getMessage(),
-                    lead.getType(), lead.getStatus(), lead.getCreatedAt());
+                    lead.getType(), lead.getStatus(), lead.getCreatedAt(), report);
         }
     }
 }

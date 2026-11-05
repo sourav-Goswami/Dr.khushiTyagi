@@ -10,6 +10,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+import java.time.LocalDate;
+
 /** An enquiry from the public site ("talk to the desk" / "book a call"). */
 @Getter
 @Entity
@@ -34,6 +37,26 @@ public class Lead extends BaseEntity {
     @Column(nullable = false)
     private LeadStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "close_outcome")
+    private LeadOutcome closeOutcome;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "close_channel")
+    private LeadChannel closeChannel;
+
+    @Column(name = "close_note")
+    private String closeNote;
+
+    @Column(name = "follow_up_on")
+    private LocalDate followUpOn;
+
+    @Column(name = "closed_at")
+    private Instant closedAt;
+
+    @Column(name = "closed_by")
+    private String closedBy;
+
     public Lead(String name, String email, String phone, String message, LeadType type) {
         this.name = name;
         this.email = email;
@@ -45,5 +68,16 @@ public class Lead extends BaseEntity {
 
     public void changeStatus(LeadStatus status) {
         this.status = status;
+    }
+
+    /** Closes the lead with the desk's report. Calling it again on a closed lead replaces the report. */
+    public void close(LeadOutcome outcome, LeadChannel channel, String note, LocalDate followUpOn, String closedBy, Instant at) {
+        this.status = LeadStatus.CLOSED;
+        this.closeOutcome = outcome;
+        this.closeChannel = channel;
+        this.closeNote = note;
+        this.followUpOn = outcome == LeadOutcome.INTERESTED_LATER ? followUpOn : null;
+        this.closedBy = closedBy;
+        this.closedAt = at;
     }
 }

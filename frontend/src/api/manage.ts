@@ -10,6 +10,8 @@ import type {
   InvestmentStatus,
   InvestorRow,
   Lead,
+  LeadChannel,
+  LeadOutcome,
   LeadStatus,
   ManagerQueues,
   Page,
@@ -219,6 +221,14 @@ export function useLeads(status: LeadStatus | 'ALL') {
   return useQuery({
     queryKey: keys.manage.leads(status),
     queryFn: async () => (await http.get<Page<Lead>>('/manage/leads', { params: { status: status === 'ALL' ? undefined : status, size: 100 } })).data,
+  });
+}
+
+export function useCloseLead() {
+  return useMutation({
+    mutationFn: async ({ id, ...report }: { id: string; outcome: LeadOutcome; channel: LeadChannel; note: string; followUpOn?: string }) =>
+      (await http.put<Lead>(`/manage/leads/${id}/closing-report`, report)).data,
+    onSuccess: () => invalidate('manage'),
   });
 }
 
