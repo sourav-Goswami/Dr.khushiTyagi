@@ -1,0 +1,74 @@
+package com.mittimoney.lead.web;
+
+import com.mittimoney.lead.application.LeadService;
+import com.mittimoney.lead.domain.Lead;
+import com.mittimoney.lead.domain.LeadStatus;
+import com.mittimoney.lead.domain.LeadType;
+import com.mittimoney.shared.security.ClientIp;
+import com.mittimoney.shared.web.PageRequests;
+import com.mittimoney.shared.web.PageResponse;
+import com.mittimoney.user.web.UserRequests;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@RestController
+@RequiredArgsConstructor
+public class LeadController {
+
+    private final LeadService leadService;
+
+    @PostMapping("/api/public/leads")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void capture(@Valid @RequestBody CaptureLead request, HttpServletRequest http) {
+        leadService.capture(ClientIp.of(http), request.name(), request.email(), request.phone(), request.message(), request.type());
+    }
+
+    @GetMapping("/api/manage/leads")
+    public PageResponse<LeadResponse> list(@RequestParam(required = false) LeadStatus status,
+                                           @RequestParam(defaultValue = "0") int page,
+                                           @RequestParam(defaultValue = "20") int size) {
+        return PageResponse.of(leadService.list(status, PageRequests.newestFirst(page, size)), LeadResponse::from);
+    }
+
+    @PatchMapping("/api/manage/leads/{id}")
+    public LeadResponse changeStatus(@PathVariable UUID id, @Valid @RequestBody ChangeStatus request) {
+        return LeadResponse.from(leadService.changeStatus(id, request.status()));
+    }
+
+    public record CaptureLead(@NotBlank @Size(max = 120) String name,
+                              @NotBlank @Email @Size(max = 160) String email,
+                              @Pattern(regexp = UserRequests.PHONE_PATTERN, message = "Enter a valid phone number") String phone,
+                              @Size(max = 2000) String message,
+                              @NotNull LeadType type) {
+    }
+
+    public record ChangeStatus(@NotNull LeadStatus status) {
+    }
+
+    public record LeadResponse(UUID id, String name, String email, String phone, String message, LeadType type,
+                               LeadStatus status, Instant createdAt) {
+
+        static LeadResponse from(Lead lead) {
+            return new LeadResponse(lead.getId(), lead.getName(), lead.getEmail(), lead.getPhone(), lead.getMessage(),
+                    lead.getType(), lead.getStatus(), lead.getCreatedAt());
+        }
+    }
+}

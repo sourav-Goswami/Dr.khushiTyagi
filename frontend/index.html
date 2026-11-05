@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15110d" />
+    <script src="/theme-boot.js"></script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!--
+      Search and link-preview tags for the page being served. nginx asks the API for them on every load
+      (server-side include); the "seo" block below is what shows if the API can't answer, and what the dev server
+      shows. In the app, src/site/SeoSync.tsx swaps them as visitors move between pages.
+    -->
+    <!--# block name="seo" -->
+    <title data-seo>MittiMoney · Premium Land. Every Hand.</title>
+    <meta
+      data-seo
+      name="description"
+      content="Co-own premium Delhi NCR real estate from ₹5 lakh, with a guaranteed annual return credited every day. Every asset held in its own audited SPV."
+    />
+    <meta data-seo property="og:site_name" content="MittiMoney" />
+    <meta data-seo property="og:type" content="website" />
+    <meta data-seo property="og:title" content="MittiMoney · Premium Land. Every Hand." />
+    <meta data-seo property="og:image" content="/brand/logo.png" />
+    <!--# endblock -->
+    <!--# include virtual="/api/public/seo/head$request_uri" stub="seo" -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--# block name="none" --><!--# endblock -->
+    <!--# include virtual="/api/public/seo/body$request_uri" stub="none" -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+.env
+**/node_modules
+**/dist
+**/target
+backend/data
+geoip
+.DS_Store
+graphify-out
+.claude/settings.json
+*.tsbuildinfo

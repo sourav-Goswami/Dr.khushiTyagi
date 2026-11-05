@@ -1,0 +1,267 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/noto-serif-devanagari';
+@import '@fontsource-variable/noto-sans-devanagari';
+
+/* ------------------------------------------------------------------
+   Mitti Money design tokens
+   Earthy, quiet luxury: cream paper, deep ink, brass and terracotta.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: 'Fraunces Variable', 'Noto Serif Devanagari Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* A tighter display scale than Tailwind's default keeps dense screens crisp. */
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.625rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 1.1;
+
+  --color-cream: #f5f1ea;
+  --color-paper: #faf7f1;
+  --color-sand: #efe9da;
+  --color-dune: #e6dcc8;
+  --color-ink: #15110d;
+  --color-ink-soft: #2c1e12;
+  --color-umber: #4a3a2a;
+  --color-mute: #6e6558;
+  --color-brass: #b08d57;
+  --color-brass-deep: #816537;
+  --color-brass-light: #d9bf8c;
+  --color-terra: #c17b4a;
+  --color-moss: #2d6a4f;
+  --color-sage: #d6eddc;
+  --color-rust: #a8432f;
+  --color-blush: #f6dfd6;
+  --color-amber: #f7e7c6;
+  --color-amber-ink: #8a5a12;
+  --color-sky: #e3e9f2;
+  --color-sky-ink: #2f4a6b;
+  --color-glow: #7ee2a8;
+  --color-rule: color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--tw-rotate, 0));
+    }
+    50% {
+      transform: translateY(-14px) rotate(var(--tw-rotate, 0));
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-cream font-sans text-ink;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+  .font-display {
+    font-variation-settings:
+      'SOFT' 50,
+      'WONK' 0;
+    letter-spacing: -0.02em;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='range'] {
+    accent-color: var(--color-brass);
+  }
+}
+
+@layer components {
+  /* Film-grain overlay that gives flat colour a printed, tactile feel. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Formatting admins add to copy (see lib/rich.tsx). */
+  .rich-b {
+    font-weight: 650;
+  }
+  .rich-i {
+    font-style: italic;
+  }
+  /* Gold: the shimmering brand gradient over a soft highlighter stroke (wraps cleanly across lines). */
+  .rich-mark {
+    color: transparent;
+    background: linear-gradient(100deg, var(--color-brass) 0%, var(--color-terra) 45%, var(--color-brass-deep) 70%, var(--color-brass) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: var(--animate-shimmer);
+    animation-duration: 6s;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.3em;
+    text-decoration-color: color-mix(in srgb, var(--color-brass-light) 40%, transparent);
+    text-underline-offset: -0.12em;
+    text-decoration-skip-ink: none;
+  }
+  :where(.bg-ink, .bg-ink-soft, .text-paper) .rich-mark {
+    background-image: linear-gradient(100deg, var(--color-brass-light) 0%, var(--color-brass) 40%, var(--color-terra) 70%, var(--color-brass-light) 100%);
+    text-decoration-color: color-mix(in srgb, var(--color-brass-light) 18%, transparent);
+  }
+  /* Inside per-word animations (the manifesto) Chrome can't clip a gradient to text; use solid gold there. */
+  .rich-solid .rich-mark {
+    color: var(--color-brass-deep);
+    background: none;
+    animation: none;
+  }
+  .rich-a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-brass) 55%, transparent);
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.2em;
+    transition:
+      color 0.2s,
+      text-decoration-color 0.2s;
+  }
+  .rich-a:hover {
+    color: var(--color-brass);
+    text-decoration-color: var(--color-brass);
+  }
+  .rich-p + .rich-p,
+  .rich-p + .rich-ul,
+  .rich-ul + .rich-p,
+  .rich-ul + .rich-ul {
+    margin-top: 0.85em;
+  }
+  .rich-ul {
+    display: grid;
+    gap: 0.4em;
+  }
+  .rich-ul > li {
+    position: relative;
+    padding-left: 1.3em;
+  }
+  .rich-ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0.2em;
+    top: 0.62em;
+    width: 0.42em;
+    height: 0.42em;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-brass-light), var(--color-terra));
+  }
+  .text-gradient-brass {
+    background: linear-gradient(100deg, var(--color-brass-light) 0%, var(--color-brass) 40%, var(--color-terra) 70%, var(--color-brass-light) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+    animation-duration: 6s;
+  }
+  .hairline {
+    border-color: var(--color-rule);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-sand) 25%, var(--color-dune) 50%, var(--color-sand) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.22em] uppercase;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Set for a moment while a new theme is applied, so every surface melts into its new colour together. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-morph,
+  .theme-morph *,
+  .theme-morph *::before,
+  .theme-morph *::after {
+    transition:
+      background-color 0.6s var(--ease-out-expo),
+      border-color 0.6s var(--ease-out-expo),
+      color 0.6s var(--ease-out-expo),
+      fill 0.6s var(--ease-out-expo),
+      stroke 0.6s var(--ease-out-expo),
+      box-shadow 0.6s var(--ease-out-expo) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Devanagari needs looser tracking and leading: matras (vowel signs) sit above and below the line.
+   Unlayered on purpose so it wins over Tailwind's tight leading-* utilities on display type. */
+:lang(hi) .font-display {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+/* Letter-spacing breaks Devanagari conjuncts and matras, and caps-style micro labels have no
+   uppercase to lean on — so in Hindi, drop wide tracking and lift tiny label sizes. */
+:lang(hi) .eyebrow,
+:lang(hi) [class*='tracking-[0.'] {
+  letter-spacing: 0.01em;
+}
+:lang(hi) .eyebrow {
+  font-size: 13px;
+}
+:lang(hi) [class*='text-[10px]'],
+:lang(hi) [class*='text-[11px]'] {
+  font-size: 12px;
+}

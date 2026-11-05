@@ -1,0 +1,308 @@
+# MittiMoney
+
+Fractional co-ownership of premium Delhi NCR real estate. Each asset is held in its own SPV, split into equal
+units; investors subscribe to units, earn the offering's guaranteed annual return (20 %) on what they invest (credited
+nightly for a fixed term, then paid with the amount invested into their balance to withdraw or reinvest). Every word
+and image on the public site is editable by admins, in English and Hindi.
+
+```
+mittimoney/
+├── backend/            Java 21 · Spring Boot 4.1 · PostgreSQL · Flyway
+├── frontend/           React 19 · Vite 8 · TypeScript · Tailwind 4 · Motion · TanStack Query
+├── deploy/             deploy.sh (rsync + docker compose) · setup-apache.sh + apache/ (the edge)
+├── docker-compose.yml  db · api · web (nginx, 127.0.0.1:3000)
+└── .env.example        every runtime setting, documented
+```
+
+---
+
+## How the money works
+
+| Concept | Rule |
+|---|---|
+| **Unit price** | `asset value ÷ total units`, fixed when the offering is created. Terms lock once anyone subscribes. |
+| **Minimum ticket** | `min units × unit price`. If fewer than `min units` remain, an investor may take exactly what is left. |
+| **Ownership** | `units held ÷ total units`. |
+| **Reservation** | Subscribing reserves units on the property (`units_reserved`) so the offering can never be oversold. Unpaid reservations expire after `RESERVATION_TTL` (48 h). |
+| **Allotment** | A manager confirms the bank transfer (or Razorpay confirms automatically after signature verification) → reserved units become sold units and are credited to the investor's holding. When every unit is sold the offering becomes **FULLY_FUNDED**. |
+| **Valuation** | Managers record independent valuations. `unit value = current valuation ÷ total units`; portfolios are marked to it. |
+| **Guaranteed return & term** | Every offering guarantees an annual return (`promised_return`, 20 % across the book) for a term (`term_months`, default 12). A holding keeps the promise made when its first units were allotted (`holdings.promised_return`, `term_started_on`, `matures_on`); top-ups join the running term, and later edits to the offering don't change it. |
+| **Daily credit** | Every night at 00:05 IST the job credits the day that just ended to every running term in a live offering: `cost basis × promised return ÷ 365`, truncated to paise, for the days after the term started through its maturity date. The maturity day tops the term up to the exact unrounded total, so a full term pays exactly the promise (₹10 L at 20 % for a year = ₹2,00,000.00). Credits are unique per investor / property / day; on start-up the job fills any missed days. |
+| **Maturity** | The night after its maturity date a term matures: the amount invested + its returns are paid into the investor's **balance** (`maturities`), the units go back to the offering (a fully funded offering reopens), and the investment stops earning. |
+| **Balance** | `matured money − withdrawals (paid or in progress) − money reinvested`. From the balance an investor withdraws to their bank or **reinvests** in any open offering (payment method `BALANCE`, allotted instantly, starting a new term). The app animates total value (balance + invested + returns so far) between credits. |
+| **Onboarding** | Investors answer seven questions (mobile, residence, state for residents, date of birth — 18+, cities of interest, past investments — "Others" asks them to name it — and budget in ₹10 L brackets up to "Above ₹50 L"), mirroring mittimoney.com. Finishing unlocks investing and trading; there are no documents and no review queue. Investors whose budget answer predates the current brackets are asked that one question again. Managers see the answers on **Investors** to follow up. |
+| **Withdrawal** | From the balance: any amount ≥ `MIN_WITHDRAWAL` (₹500); approved at once, the payments desk transfers it. **Early exit**: a whole running investment (amount invested + returns so far) before its term ends; it stops earning while reviewed, needs a manager's approval and then an admin's (a different person), and closes once paid. If rejected or cancelled the term resumes and is credited for the paused days. Bank details are asked for at the first withdrawal (`payout_accounts`). Balance spending is serialised per investor with an advisory lock. |
+| **Exit** | Sale price − exit costs is distributed per unit (`÷ total units`, 6 dp, truncated; each payout truncated to paise); the property becomes **EXITED**, daily earnings stop and its exchange market closes (open trades cancelled, listed units unlocked). |
+| **Exchange (retired)** | Investors reselling units to each other was retired on 31 Oct 2026; early withdrawal is the way out before a term ends. The `exchange/` code and tables remain but its API is off unless `EXCHANGE_ENABLED=true`, and the screens were removed. |
+| **Total return** | Running investment value = amount invested + returns so far; total return = returns credited + exit proceeds. |
+
+All counter changes lock the property row first (`SELECT … FOR UPDATE`), giving one lock order across
+subscriptions, settlements and distributions.
+
+### Lifecycles
+
+```
+Property      DRAFT ⇄ COMING_SOON ⇄ OPEN ──all units sold──▶ FULLY_FUNDED ──exit──▶ EXITED
+Investment    PENDING_PAYMENT ─UTR─▶ PAYMENT_SUBMITTED ─confirm─▶ CONFIRMED
+                     ├─cancel─▶ CANCELLED   ├─expire─▶ EXPIRED   └─reject─▶ REJECTED
+Investment    ACTIVE ─term ends─▶ CLOSED (paid to balance)   ACTIVE ─early exit─▶ EXITING ─paid─▶ CLOSED (│ rejected/cancelled ─▶ ACTIVE)
+Withdrawal    APPROVED ─pay─▶ PAID                                        (from the balance)
+              AWAITING_MANAGER ─▶ AWAITING_ADMIN ─▶ APPROVED ─▶ PAID     (early exit)
+              any open step ─▶ REJECTED (staff) | CANCELLED (investor)
+```
+
+---
+
+## Roles & security
+
+| Role | How it is created | Can |
+|---|---|---|
+| **ADMIN** | Bootstrapped from `ADMIN_EMAIL` / `ADMIN_PASSWORD` on first start | Everything a manager can, plus create managers, enable/disable accounts, read the audit trail |
+| **MANAGER** | Created by an admin | Offerings, media, documents, valuations, subscription approvals, investor follow-up, withdrawals, exits, leads |
+| **INVESTOR** | Self sign-up | Onboarding, subscribe, pay, portfolio, daily earnings & withdrawals |
+
+* Short-lived JWT access tokens (15 min) kept **in memory only** in the browser; rotating refresh tokens in an
+  `HttpOnly; SameSite=Strict` cookie, stored hashed, with reuse detection (a replayed token revokes every session).
+* URL-level role boundaries (`/api/manage/**`, `/api/admin/**`) plus `@PreAuthorize` and ownership checks.
+* BCrypt (cost 12), timing-safe login, per-IP rate limits on login, sign-up and lead forms.
+* Uploads are validated by magic bytes, not by client-supplied type; offering documents are private and streamed
+  only to signed-in users. Investors see their bank account masked; only the payments desk sees it in full.
+* Every privileged or money-moving action writes an `audit_events` row in the same transaction.
+
+---
+
+## Backend layout
+
+Package-by-feature; each feature has `domain` (entities + repositories), `application` (use-case services)
+and `web` (controllers + request/response records).
+
+```
+com.mittimoney
+├── shared/        base entity, errors (RFC 9457 problem+json), security, storage, audit, utils
+├── auth/          login, sign-up, refresh, logout
+├── user/          profile, admin user management
+├── onboarding/    investor profile (onboarding answers), investor list for the desk
+├── property/      catalogue, management, media, valuations
+├── investment/    subscriptions, holdings, reservation expiry job
+├── payment/       PaymentGateway port + Razorpay adapter
+├── earnings/      nightly returns & maturity job, earnings ledger, balance, withdrawals & early exits
+├── distribution/  exit distributions, payouts
+├── exchange/      listings, trades, settlement — retired; API off unless EXCHANGE_ENABLED=true
+├── portfolio/     portfolio valuation, activity ledger
+├── lead/          site enquiries
+├── platform/      stats for the site, manager and admin dashboards
+├── site/          admin-editable public site: brand artwork, section layout, every line of copy, contact, FAQ…
+└── bootstrap/     admin bootstrap + demo data seeder (local development only)
+```
+
+Schema changes go in `backend/src/main/resources/db/migration` as new Flyway files (next is `V9__…sql`); never edit
+a migration that has already run. Hibernate only validates.
+
+Conventions a new feature should follow:
+
+* **Writes go through an `application` service** (`@Service`, `@Transactional`), which loads entities, calls their
+  domain methods (rules live on the entity, e.g. `Property.reserve`, `Holding.lock`) and writes an audit event.
+  Counter changes lock the property row first (see *How the money works*).
+* **Reads may be assembled in `web`** by read-only `*Views` / `*ViewAssembler` classes
+  (`@Transactional(readOnly = true)`) that turn entities into response records; controllers stay thin.
+* **Requests and responses are Java records** (`*Requests`, `*Responses`) validated with Jakarta Bean Validation.
+* **Errors** are thrown as `shared.error` exceptions with a stable `code`; they become RFC 9457 problem+json and the
+  frontend translates them by `code` (`messages.errors`).
+* Constructor injection only (`@RequiredArgsConstructor` + `final` fields); configuration is bound to
+  `@ConfigurationProperties` records, with every setting in `application.yml` defaulting from an environment variable.
+
+API docs: `http://<host>:3000/api/docs/ui`.
+
+## Frontend layout
+
+```
+src/
+├── app/            router (lazy routes, role guards), providers
+├── api/            TanStack Query hooks per backend area + query keys
+├── components/     ui kit, layouts (public site, app shell), brand
+├── features/       landing · properties · auth · investor · manage · admin · account
+├── i18n/           English + Hindi dictionaries, locale context, language picker
+├── lib/            http client (silent refresh), formatting (₹ lakh/crore), rich text, razorpay
+├── site/           admin-edited site content: copy schema, useSection, brand, layout, offering Hindi text
+├── stores/         auth session (zustand)
+└── types/api.ts    API contracts
+```
+
+## Languages (English · हिन्दी)
+
+The public site, sign-in and the whole investor portal are available in English and Hindi; the manager and
+admin consoles are always English (`LocaleScope locale="en"` in `AppShell`).
+
+* `src/i18n/messages/en.ts` is the source of truth; `hi.ts` is typed as `Messages`, so a missing or
+  mis-shaped translation fails the build.
+* Components read copy with `const m = useMessages()` — e.g. `m.hero.explore`, `m.invest.unitsSubtitle(price, min)`.
+  Interpolations are plain functions; inline emphasis is split into `titleBefore / titleEm / titleAfter`.
+* Formatting helpers (`compactRupees`, `date`, `relativeTime`) and API error messages (by `code`) follow
+  the active locale automatically.
+* The visitor's choice is remembered per device (`localStorage: mm.locale`); first-time visitors whose
+  browser is set to Hindi get Hindi.
+* Devanagari uses Noto Serif / Noto Sans Devanagari as fallbacks in the display and body font stacks.
+
+Offerings have optional Hindi fields (name, tagline, description, locality, city, state, highlights, tenant) entered
+side by side in the offering form; in Hindi each field falls back to English when left blank
+(`site/propertyText.ts`). Common property tags are translated via `messages.propertyTag`.
+
+First-time visitors (outside the staff consoles) are asked to pick a language (`i18n/LanguagePicker.tsx`); the
+browser's language is pre-selected and the choice is saved in `mm.locale`.
+
+## Site content
+
+Everything on the public site lives in one JSON document (`site_settings`, seeded by `V7`, extended by `V8`) that
+admins edit at **Admin → Site content**, in English and Hindi side by side:
+
+* **Brand** — logo variants, mark, favicon (uploaded to storage) and the footer wordmark.
+* **Theme** — every colour on the platform (site, investor app, consoles). Colours are the CSS tokens in
+  `styles/index.css` (`--color-brass`, …) listed in `site/theme.ts`; `content.theme` stores only those that differ
+  from the built-in palette, and `ThemeSync` puts them on `<html>`. Never hard-code a colour in a component — use a
+  token class (`bg-brass/15`), `var(--color-…)` in styles, or `usePalette()` for chart props. `public/theme-boot.js`
+  paints the last published theme before the app loads.
+* **Layout** — order and visibility of the landing sections; links to a hidden section disappear with it.
+* **Copy** — every line of every section. The built-in text is in `i18n/messages`; admin edits are stored as
+  overrides in `content.copy` and laid over it by `useSection('hero')`. Which fields exist, and how the editor shows
+  them, is declared once in `site/copySchema.ts` — add a field there and it appears in the editor.
+* **Records** — contact details, hero, story timeline, FAQ, footer tagline and social links.
+
+Publishing takes effect immediately and is recorded in the audit trail; no release is needed. (Escrow bank details
+for transfers stay in server configuration, not in the admin panel.)
+
+### Text formatting
+
+Admin-entered text (site copy, offering tagline / description / highlights / tenant) supports a small, safe markup,
+rendered by `lib/rich.tsx` — never as HTML. The editors have a toolbar and shortcuts for it.
+
+| Write | Shows | Shortcut |
+|---|---|---|
+| `**bold**` or `*bold*` | **bold** | ⌘/Ctrl + B |
+| `_italic_` | *italic* | ⌘/Ctrl + I |
+| `==gold==` | brand-gold highlight | ⌘/Ctrl + E |
+| `[label](https://…)` | link (https, mailto:, tel:, or a site path) | ⌘/Ctrl + K |
+| `- item` at a line start (long fields) | bullet | toolbar |
+| blank line (long fields) | new paragraph | |
+
+Marks must hug their words (`**20%**`, not `** 20% **`); a lone `*` such as `₹64 Lakhs*` stays literal.
+
+## Brand assets
+
+The built-in artwork is in `frontend/public/brand/` (`logo.png`, `logo-light.png` for dark backgrounds,
+`logo-stacked.png`, `logo-stacked-light.png`, `logo-mark.png`) and `frontend/public/` (favicons). Admins can replace
+any of them under **Site content → Brand** without a release.
+
+## Search & link previews
+
+The app is client-rendered, so nginx puts each page's search tags into the HTML itself: `index.html` has two
+server-side includes, `/api/public/seo/head/<page path>` (title, description, robots, canonical, `hreflang`, Open
+Graph / X cards, an image preload, JSON-LD) and `/api/public/seo/body/<page path>` (a `<noscript>` headline, text and
+links for crawlers that don't run JavaScript). `seo/application/SeoService` decides them from the site content and
+the live offerings; if the API can't answer, the page keeps the fallback tags in `index.html`. In the browser,
+`site/SeoSync.tsx` swaps the tags (everything marked `data-seo`) as visitors navigate or change language.
+
+* **Pages.** Home, the offerings list and every public offering are indexed; sign-in/sign-up, unknown pages and the
+  consoles carry `noindex` (the consoles are also disallowed in robots.txt).
+* **Languages.** The Hindi version of any page is the same address with `?lang=hi` — it opens the site in Hindi and
+  is linked from every page and the sitemap with `hreflang`. Crawlers never see the first-visit language picker.
+* **Structured data.** Organization and WebSite (+ FAQ when the FAQ section is shown) on home, an ItemList on the
+  offerings list, and a RealEstateListing with its Offer and breadcrumbs on each offering.
+* **Files.** `/robots.txt` and `/sitemap.xml` (both languages, with photos) are written by the API.
+* **Share images.** Previews use a 1200×630 JPEG copy of the photo (`/api/media/share/…`, cached by nginx), since
+  uploads are often WebP, which several apps won't show.
+* **Admin.** *Site content → Search & sharing*: site name, home title and description (EN/HI), share image, and the
+  Google / Bing verification codes, with live search-result and WhatsApp previews.
+* **Address.** Canonical links use `PUBLIC_URL` when set (do set it once the site has its domain), else the address
+  the request came in on.
+
+## Analytics
+
+**Staff → Analytics** (`/manage/analytics`) shows who is on the site and what interests them.
+
+* **Who is recorded.** Every visitor, with no notice to accept. Staff (managers, admins) are never recorded, nor are
+  bots.
+* **What is recorded** (`analytics_sessions`, `analytics_events`, kept indefinitely): page views with the offering
+  they're about and the time the page was visible, returns-calculator use, opening the invest flow, enquiries and
+  sign-ups; per visit the device type / model, OS, browser, site language, screen, source (referrer or `utm_*`),
+  landing page and an approximate country / state / city. **IP addresses are never stored** — the IP is looked up in
+  an offline database (DB-IP "IP to City Lite", CC BY 4.0) and discarded. Signed-in visits are linked to the investor.
+* **Live view.** Each open tab reports every 30 s (`PresenceRegistry`, in memory); "online" means heard from in
+  the last 90 s.
+* **Who sees what.** Managers: live visitors (investors by name, guests anonymous), offering performance, investor
+  interest (with device type and city). Admins additionally: traffic overview, audience (device, OS, browser,
+  place, language), sources and campaigns, every session.
+* **Code.** Backend `analytics/` (collector, queries, dashboards); frontend `src/analytics/` (tracker,
+  `track('CALCULATOR_USED', slug)` for actions) and `src/features/analytics/` (dashboards).
+* **Location data.** `deploy/update-geoip.sh` downloads the database into `./geoip` (mounted read-only into the API);
+  run it monthly from cron — the API picks up the new file within the hour. Without it, visits are recorded without
+  a location.
+
+---
+
+## Run locally
+
+Point the dev server at any backend with `API_PROXY=http://host:port npm run dev`.
+
+```bash
+# 1. Postgres
+docker run -d --name mm-pg -e POSTGRES_DB=mittimoney -e POSTGRES_USER=mittimoney \
+  -e POSTGRES_PASSWORD=mittimoney -p 5433:5432 postgres:17-alpine
+
+# 2. API (storage falls back to ./data/uploads when no bucket is configured)
+cd backend
+DB_URL=jdbc:postgresql://localhost:5433/mittimoney ADMIN_PASSWORD=Admin12345 \
+  SEED_DEMO_DATA=true DEMO_PASSWORD=Demo12345 mvn spring-boot:run
+
+# 3. Web (proxies /api to :8080)
+cd frontend && npm install && npm run dev   # http://localhost:5173
+```
+
+`SEED_DEMO_DATA=true` fills an empty database with demo offerings and example investors — local development only.
+Demo logins when `DEMO_PASSWORD` is set too: `manager@mittimoney.com`, `investor@mittimoney.com`.
+
+## Working on the code
+
+```bash
+# frontend
+npm run typecheck      # strict TypeScript
+npm run lint           # ESLint: TypeScript + React rules of hooks
+npm run format         # Prettier (format:check in CI)
+npm run build
+
+# backend
+mvn -DskipTests package
+```
+
+Both halves share `.editorconfig` (2 spaces; 4 for Java, XML and SQL). Before changing anything that touches live
+data, take a `pg_dump` and rehearse on a local restore of it — real investors use the deployed app.
+
+## Deploy
+
+The production stack runs on an OCI Always Free Ampere A1 VM:
+
+* **PostgreSQL 17** in a container (OCI's managed PostgreSQL is not part of the free tier).
+* **Backups** are run by the API (`backup/`): a gzip `pg_dump` uploaded to object storage on the schedule set in
+  *Admin → Backups* (days, time, bucket, folder, how many copies to keep — older ones are deleted after each
+  success), or on demand with "Back up now". Every run is recorded (`backup_runs`); copies can be downloaded or
+  deleted there. A scheduled run missed by a restart still starts within 6 hours. The API image carries the
+  PostgreSQL 17 client for this.
+* **OCI Object Storage** bucket `mittimoney-storage` (private, Standard tier, within the 20 GB free allowance)
+  accessed through its S3-compatible API. Public property images are cached by nginx for 30 days to stay
+  well under the free 50k requests/month.
+* **https://mittimoney.com** — the web app and its API (`/api/*`) on one domain. The path a visit takes:
+  Cloudflare (DNS, proxy, https) → **Apache** on the VM, port 80 → the web container on `127.0.0.1:3000`
+  (nginx: static app, `/api` to the API container).
+  * Cloudflare owns TLS: SSL mode *Flexible* (Cloudflare → origin is plain http) with *Always Use HTTPS* on, so
+    the origin has no certificate and no port 443. Apache tells the app every visit was https.
+  * The OCI security list admits port 80 from **Cloudflare's address ranges only**; 3000 is bound to localhost,
+    so the app can't be reached around Apache. Open ports: 22 (SSH) and 80 (Cloudflare).
+  * Apache serves only `mittimoney.com` (www redirects to it); the bare IP or any other host name gets 403
+    (`deploy/apache/000-refuse.conf`). It passes on the visitor's address from `CF-Connecting-IP`.
+
+```bash
+cp .env.example .env   # on the server, then fill in secrets
+sudo bash deploy/setup-apache.sh   # once on the server (re-run to refresh Cloudflare's address list)
+SERVER=ubuntu@<server-ip> ./deploy/deploy.sh
+```
+
+If Cloudflare adds address ranges, re-run `setup-apache.sh` and add them to the security list.
