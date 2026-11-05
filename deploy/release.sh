@@ -16,9 +16,20 @@ SOURCE="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${DEPLOY_DIR:-/opt/mittimoney}"
 BACKUPS="${BACKUP_DIR:-$HOME/pre-deploy-backups}"
 KEEP_BACKUPS=7
+MAX_BUILD_CACHE=5GB
 
 step() { echo "::group::$1"; }
 end_step() { echo "::endgroup::"; }
+
+# Runs however the deploy ends, and never fails it. Images in use by a container are kept, so whatever is running
+# stays; the newest build cache is kept so a deploy doesn't have to download every dependency again.
+clean_up() {
+  echo "::group::Remove unused images"
+  docker image prune -af || echo "::warning::Could not remove unused images"
+  docker builder prune -af --max-used-space "$MAX_BUILD_CACHE" || echo "::warning::Could not trim the build cache"
+  docker system df || true
+  echo "::endgroup::"
+}
 
 test -f "$TARGET/.env" || { echo "::error::Missing $TARGET/.env"; exit 1; }
 cd "$TARGET"
@@ -35,6 +46,8 @@ mv "$file.tmp" "$file"
 ls -1t "$BACKUPS"/before-build-*.sql.gz | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm --
 ls -lh "$file"
 end_step
+
+trap clean_up EXIT
 
 step "Update the app folder"
 rsync -a --delete --exclude-from="$SOURCE/deploy/rsync-excludes" "$SOURCE/" "$TARGET/"
@@ -69,8 +82,6 @@ for url in "http://127.0.0.1:${port:-3000}" "$origin"; do
   echo "$url serves build $BUILD_NUMBER"
 done
 end_step
-
-docker image prune -f > /dev/null
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   echo "### Build #$BUILD_NUMBER is live on $origin (commit \`$BUILD_SHA\`)" >> "$GITHUB_STEP_SUMMARY"

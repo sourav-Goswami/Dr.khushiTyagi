@@ -12,4 +12,4 @@ TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 rsync -az --delete --exclude-from="$ROOT/deploy/rsync-excludes" "$ROOT/" "$SERVER:$REMOTE_DIR/"
 
 ssh "$SERVER" "cd $REMOTE_DIR && test -f .env || { echo 'Missing $REMOTE_DIR/.env — copy .env.example and fill it in'; exit 1; }; \
-  BUILD_NUMBER=manual BUILD_SHA=$SHA BUILD_TIME=$TIME docker compose up -d --build --remove-orphans && docker image prune -f >/dev/null && docker compose ps"
+  BUILD_NUMBER=manual BUILD_SHA=$SHA BUILD_TIME=$TIME docker compose up -d --build --remove-orphans && docker image prune -af >/dev/null && docker builder prune -af --max-used-space 5GB >/dev/null && docker compose ps"

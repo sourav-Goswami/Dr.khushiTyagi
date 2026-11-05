@@ -307,7 +307,8 @@ sudo bash deploy/setup-apache.sh   # once on the server (re-run to refresh Cloud
 **Deploying:** GitHub → Actions → **Production** → *Run workflow* on `main`. Nothing deploys on its own. On the
 self-hosted runner on the VM, `deploy/release.sh` takes a database backup (`~/pre-deploy-backups`, last 7), updates
 `/opt/mittimoney` (`.env` and `geoip/` stay), rebuilds the frontend and backend, waits for them to be healthy, and fails
-the run unless both the server and the public site serve the new build.
+the run unless both the server and the public site serve the new build. However the run ends, it removes every image no
+container is using and trims Docker's build cache to 5 GB.
 
 **Checking a deployment:** the build badge in the site footer and the console sidebar shows the workflow's run number.
 Click it to compare the build of the website and the server, and see the commit and deploy time. The API reports its
