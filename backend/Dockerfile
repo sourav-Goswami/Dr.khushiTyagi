@@ -19,6 +19,11 @@ WORKDIR /app
 COPY --from=build /workspace/target/mittimoney-api.jar app.jar
 USER app
 EXPOSE 8080
+# Last, so a new build number doesn't rebuild the layers above. Served at /api/public/build.
+ARG BUILD_NUMBER=dev
+ARG BUILD_SHA=dev
+ARG BUILD_TIME=
+ENV BUILD_NUMBER=$BUILD_NUMBER BUILD_SHA=$BUILD_SHA BUILD_TIME=$BUILD_TIME
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseG1GC -Duser.timezone=UTC"
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD wget -qO- http://localhost:8080/actuator/health/readiness || exit 1

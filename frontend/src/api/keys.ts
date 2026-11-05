@@ -2,6 +2,7 @@
 export const keys = {
   stats: ['public', 'stats'] as const,
   site: ['public', 'site'] as const,
+  build: ['public', 'build'] as const,
   hindiNames: ['public', 'hindi-names'] as const,
   properties: (params?: object) => ['properties', params ?? {}] as const,
   property: (slug: string) => ['property', slug] as const,

@@ -8,6 +8,7 @@ import { logout } from '@/api/auth';
 import { useManagerOverview } from '@/api/manage';
 import { LanguageToggle, LocaleScope, useMessages } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { BuildBadge } from './BuildBadge';
 import { navigationFor, type NavSection } from './navigation';
 
 function Sidebar({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
@@ -88,6 +89,9 @@ function Sidebar({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
             <LogOut className="size-3.5" /> {m.appNav.signOut}
           </button>
         </div>
+      </div>
+      <div className="px-4 pb-3">
+        <BuildBadge />
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { useSiteContent } from '@/api/public';
 import { useLocalized } from '@/i18n';
 import { useBrand, useSection, useSectionVisible, type LayoutSectionId } from '@/site/useSite';
 import { rich } from '@/lib/rich';
+import { BuildBadge } from './BuildBadge';
 
 /** Contact details, tagline and social links come from the admin-edited site content. */
 export function PublicFooter() {
@@ -110,6 +111,7 @@ export function PublicFooter() {
             <span>{rich(f.privacy)}</span>
             <span>{rich(f.riskDisclosure)}</span>
             <span>{rich(f.terms)}</span>
+            <BuildBadge className="basis-full md:-mt-1.5 md:basis-auto" popoverClassName="left-0 md:left-auto md:right-0" />
           </div>
         </div>
       </div>

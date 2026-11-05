@@ -14,6 +14,22 @@ export interface PropertyFilters {
   size?: number;
 }
 
+export interface BuildInfo {
+  number: string;
+  sha: string;
+  time: string;
+}
+
+/** The build the API is running, to compare with the one this page was served from. */
+export function useServerBuild() {
+  return useQuery({
+    queryKey: keys.build,
+    queryFn: async () => (await http.get<BuildInfo>('/public/build')).data,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
 /** Offerings in the visitor's language (Hindi text an admin entered replaces the English where present). */
 export function useProperties(filters: PropertyFilters = {}) {
   const localize = useLocalizedProperty();

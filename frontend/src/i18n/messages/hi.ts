@@ -163,6 +163,21 @@ export const hi: Messages = {
 
   dialog: { close: 'बंद करें' },
 
+  build: {
+    label: 'बिल्ड',
+    website: 'वेबसाइट',
+    server: 'सर्वर',
+    inSync: 'वेबसाइट और सर्वर एक जैसे हैं',
+    newer: 'नया संस्करण उपलब्ध है',
+    refresh: 'रीफ़्रेश करें',
+    behind: 'वेबसाइट और सर्वर एक जैसे नहीं हैं',
+    serverUnknown: 'सर्वर से संपर्क नहीं हो पाया',
+    commit: 'कमिट',
+    deployed: 'डिप्लॉय हुआ',
+    copied: 'कॉपी हो गया',
+    details: 'बिल्ड की जानकारी',
+  },
+
   languagePicker: {
     title: 'अपनी भाषा चुनें',
     subtitle: 'आप इसे कभी भी मेन्यू से बदल सकते हैं।',

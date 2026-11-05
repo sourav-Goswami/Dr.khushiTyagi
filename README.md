@@ -9,7 +9,7 @@ and image on the public site is editable by admins, in English and Hindi.
 mittimoney/
 ├── backend/            Java 21 · Spring Boot 4.1 · PostgreSQL · Flyway
 ├── frontend/           React 19 · Vite 8 · TypeScript · Tailwind 4 · Motion · TanStack Query
-├── deploy/             deploy.sh (rsync + docker compose) · setup-apache.sh + apache/ (the edge)
+├── deploy/             release.sh (the Production workflow) · deploy.sh (manual fallback) · setup-apache.sh + apache/ (the edge)
 ├── docker-compose.yml  db · api · web (nginx, 127.0.0.1:3000)
 └── .env.example        every runtime setting, documented
 ```
@@ -302,7 +302,16 @@ The production stack runs on an OCI Always Free Ampere A1 VM:
 ```bash
 cp .env.example .env   # on the server, then fill in secrets
 sudo bash deploy/setup-apache.sh   # once on the server (re-run to refresh Cloudflare's address list)
-SERVER=ubuntu@<server-ip> ./deploy/deploy.sh
 ```
+
+**Deploying:** GitHub → Actions → **Production** → *Run workflow* on `main`. Nothing deploys on its own. On the
+self-hosted runner on the VM, `deploy/release.sh` takes a database backup (`~/pre-deploy-backups`, last 7), updates
+`/opt/mittimoney` (`.env` and `geoip/` stay), rebuilds the frontend and backend, waits for them to be healthy, and fails
+the run unless both the server and the public site serve the new build.
+
+**Checking a deployment:** the build badge in the site footer and the console sidebar shows the workflow's run number.
+Click it to compare the build of the website and the server, and see the commit and deploy time. The API reports its
+build at `/api/public/build`; the page carries it in `<meta name="build-number">`. `deploy/deploy.sh`
+(`SERVER=ubuntu@<server-ip>`) is a fallback that ships the working copy and shows as build "manual".
 
 If Cloudflare adds address ranges, re-run `setup-apache.sh` and add them to the security list.

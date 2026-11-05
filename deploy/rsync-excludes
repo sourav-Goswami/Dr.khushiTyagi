@@ -1,0 +1,13 @@
+# Never copied to the server, and never deleted there.
+/.git
+/.github
+/.claude
+/.env
+/geoip
+/CLAUDE.md
+/graphify-out
+/backend/data
+/backend/target
+/frontend/dist
+/frontend/node_modules
+.DS_Store

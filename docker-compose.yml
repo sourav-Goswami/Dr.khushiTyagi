@@ -20,7 +20,12 @@ services:
     mem_limit: 1g
 
   api:
-    build: ./backend
+    build:
+      context: ./backend
+      args: &build-args
+        BUILD_NUMBER: ${BUILD_NUMBER:-dev}
+        BUILD_SHA: ${BUILD_SHA:-dev}
+        BUILD_TIME: ${BUILD_TIME:-}
     restart: unless-stopped
     depends_on:
       db:
@@ -55,7 +60,9 @@ services:
     mem_limit: 1536m
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args: *build-args
     restart: unless-stopped
     depends_on:
       - api

@@ -162,6 +162,21 @@ export const en = {
 
   dialog: { close: 'Close' },
 
+  build: {
+    label: 'Build',
+    website: 'Website',
+    server: 'Server',
+    inSync: 'Website and server match',
+    newer: 'A newer version is live',
+    refresh: 'Refresh',
+    behind: "Website and server don't match",
+    serverUnknown: "Couldn't reach the server",
+    commit: 'Commit',
+    deployed: 'Deployed',
+    copied: 'Copied',
+    details: 'Build details',
+  },
+
   languagePicker: {
     title: 'Choose your language',
     subtitle: 'You can switch any time from the menu.',
