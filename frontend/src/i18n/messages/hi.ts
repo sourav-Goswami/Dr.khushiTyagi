@@ -502,6 +502,7 @@ export const hi: Messages = {
     auditTrail: 'ऑडिट रिकॉर्ड',
     siteContent: 'साइट कंटेंट',
     backups: 'बैकअप',
+    festivals: 'त्योहार',
     site: 'वेबसाइट',
     signOut: 'साइन आउट',
     openNavigation: 'नेविगेशन खोलें',

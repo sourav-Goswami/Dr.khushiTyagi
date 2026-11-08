@@ -11,6 +11,7 @@ import { BrandFavicon } from '@/components/brand/Logo';
 import { AnalyticsTracker } from '@/analytics/AnalyticsTracker';
 import { ThemeSync } from '@/site/useTheme';
 import { SeoSync } from '@/site/SeoSync';
+import { FestivalLayer } from '@/festivals/FestivalLayer';
 import { router } from './router';
 
 /** Restores the session from the refresh cookie once, before protected routes decide anything. */
@@ -31,6 +32,7 @@ export function App() {
         <BrandFavicon />
         <ThemeSync />
         <SeoSync router={router} />
+        <FestivalLayer router={router} />
       </I18nProvider>
       <Toaster
         position="top-center"

@@ -3,6 +3,7 @@ export const keys = {
   stats: ['public', 'stats'] as const,
   site: ['public', 'site'] as const,
   build: ['public', 'build'] as const,
+  festivals: ['public', 'festivals'] as const,
   hindiNames: ['public', 'hindi-names'] as const,
   properties: (params?: object) => ['properties', params ?? {}] as const,
   property: (slug: string) => ['property', slug] as const,
@@ -45,5 +46,6 @@ export const keys = {
     users: (params: object) => ['admin', 'users', params] as const,
     audit: (page: number) => ['admin', 'audit', page] as const,
     backups: ['admin', 'backups'] as const,
+    festivals: ['admin', 'festivals'] as const,
   },
 };

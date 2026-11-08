@@ -265,3 +265,34 @@
 :lang(hi) [class*='text-[11px]'] {
   font-size: 12px;
 }
+
+/* Festival looks (src/festivals): garlands sway, fairy lights twinkle, the greeting's art floats. */
+@keyframes festive-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes festive-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes festive-float {
+  from {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(3px) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-festive] * {
+    animation: none !important;
+  }
+}

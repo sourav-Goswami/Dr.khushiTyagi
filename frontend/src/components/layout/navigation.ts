@@ -18,6 +18,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
+  PartyPopper,
 } from 'lucide-react';
 import type { Messages } from '@/i18n';
 import type { ManagerQueues, Role } from '@/types/api';
@@ -81,6 +82,7 @@ const admin: NavSection[] = [
       { to: '/admin', label: 'platform', icon: ListChecks, end: true },
       { to: '/admin/users', label: 'people', icon: Users },
       { to: '/admin/site', label: 'siteContent', icon: Globe },
+      { to: '/admin/festivals', label: 'festivals', icon: PartyPopper },
       { to: '/admin/backups', label: 'backups', icon: DatabaseBackup },
       { to: '/admin/audit', label: 'auditTrail', icon: FileClock },
     ],

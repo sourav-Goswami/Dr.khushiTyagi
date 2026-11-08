@@ -6,6 +6,7 @@ import type {
   AdminOverview,
   AuditEvent,
   BackupConnectionCheck,
+  FestivalSettings,
   BackupOverview,
   BackupRun,
   BackupSettings,
@@ -118,4 +119,18 @@ export async function downloadBackup(name: string) {
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function useAdminFestivals() {
+  return useQuery({ queryKey: keys.admin.festivals, queryFn: async () => (await http.get<FestivalSettings>('/admin/festivals')).data });
+}
+
+export function useSaveFestivals() {
+  return useMutation({
+    mutationFn: async (settings: FestivalSettings) => (await http.put<FestivalSettings>('/admin/festivals', settings)).data,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(keys.admin.festivals, saved);
+      queryClient.setQueryData(keys.festivals, saved);
+    },
+  });
 }

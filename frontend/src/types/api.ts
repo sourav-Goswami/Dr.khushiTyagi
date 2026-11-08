@@ -820,3 +820,23 @@ export interface BackupConnectionCheck {
   backups: number;
   error?: string | null;
 }
+
+/** Festival looks (Admin → Festivals): the admin's switches over the calendar built into the web app. */
+export interface FestivalWindow {
+  start: string;
+  end: string;
+}
+
+export interface FestivalConfig {
+  enabled: boolean;
+  dates: Record<string, FestivalWindow>;
+}
+
+export interface FestivalSettings {
+  enabled: boolean;
+  colours: boolean;
+  effects: boolean;
+  greeting: boolean;
+  investorApp: boolean;
+  festivals: Record<string, FestivalConfig>;
+}

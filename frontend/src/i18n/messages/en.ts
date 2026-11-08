@@ -505,6 +505,7 @@ export const en = {
     auditTrail: 'Audit trail',
     siteContent: 'Site content',
     backups: 'Backups',
+    festivals: 'Festivals',
     site: 'Site',
     signOut: 'Sign out',
     openNavigation: 'Open navigation',

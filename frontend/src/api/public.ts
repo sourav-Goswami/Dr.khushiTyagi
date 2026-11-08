@@ -4,7 +4,18 @@ import { http } from '@/lib/http';
 import { keys } from './keys';
 import { useI18n } from '@/i18n/context';
 import { useLocalizedProperty } from '@/site/propertyText';
-import type { LeadType, Page, PropertyDetail, PropertyHindiName, PropertyStatus, PropertySummary, PropertyType, PublicStats, SiteContent } from '@/types/api';
+import type {
+  FestivalSettings,
+  LeadType,
+  Page,
+  PropertyDetail,
+  PropertyHindiName,
+  PropertyStatus,
+  PropertySummary,
+  PropertyType,
+  PublicStats,
+  SiteContent,
+} from '@/types/api';
 
 export interface PropertyFilters {
   status?: PropertyStatus;
@@ -26,6 +37,16 @@ export function useServerBuild() {
     queryKey: keys.build,
     queryFn: async () => (await http.get<BuildInfo>('/public/build')).data,
     staleTime: 60_000,
+    retry: false,
+  });
+}
+
+/** Which festival looks are switched on, and their dates. */
+export function useFestivalSettings() {
+  return useQuery({
+    queryKey: keys.festivals,
+    queryFn: async () => (await http.get<FestivalSettings>('/public/festivals')).data,
+    staleTime: 10 * 60_000,
     retry: false,
   });
 }

@@ -118,6 +118,7 @@ export const router = createBrowserRouter([
               { path: 'audit', element: page(() => import('@/features/admin/AuditPage'), 'AuditPage') },
               { path: 'site', element: page(() => import('@/features/admin/site/SiteContentPage'), 'SiteContentPage') },
               { path: 'backups', element: page(() => import('@/features/admin/backups/BackupsPage'), 'BackupsPage') },
+              { path: 'festivals', element: page(() => import('@/features/admin/festivals/FestivalsPage'), 'FestivalsPage') },
             ],
           },
         ],

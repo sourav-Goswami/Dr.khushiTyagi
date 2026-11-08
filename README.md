@@ -205,9 +205,24 @@ the live offerings; if the API can't answer, the page keeps the fallback tags in
   consoles carry `noindex` (the consoles are also disallowed in robots.txt).
 * **Languages.** The Hindi version of any page is the same address with `?lang=hi` — it opens the site in Hindi and
   is linked from every page and the sitemap with `hreflang`. Crawlers never see the first-visit language picker.
-* **Structured data.** Organization and WebSite (+ FAQ when the FAQ section is shown) on home, an ItemList on the
-  offerings list, and a RealEstateListing with its Offer and breadcrumbs on each offering.
-* **Files.** `/robots.txt` and `/sitemap.xml` (both languages, with photos) are written by the API.
+* **Titles.** Each page leads with what people search for: "Fractional Real Estate Investment in Delhi NCR" on home,
+  "Invest in Property in <cities>" on the list, "<name>, <city> — Invest from ₹X" on an offering (Hindi too). An admin
+  title in Search & sharing still wins on home.
+* **Structured data.** Every indexed page carries the Organization (contact point, area served) and a WebPage (or
+  CollectionPage) with its last change. Home adds WebSite (+ FAQ when shown), the list an ItemList and breadcrumbs,
+  each offering a RealEstateListing with its Offer and breadcrumbs.
+* **Crawlable content.** Search engines render the app, which loads its text from `/api/public/`: robots.txt allows
+  that path (the rest of `/api/` stays out). Blocking it once made Google index offerings as "This offering isn't
+  listed". The `<noscript>` text on home also carries the FAQ and contact details. Footer legal text and the build
+  badge are `data-nosnippet`.
+* **Hindi pages** are served with `<html lang="hi">` (nginx sets it from `?lang=hi`).
+* **Icons.** `favicon.ico` (16/32/48), 48/96/192/512 PNGs and a maskable icon, declared in the page and the manifest
+  (served as `application/manifest+json`). Search engines show a favicon that is a multiple of 48px.
+* **Files.** `/robots.txt` and `/sitemap.xml` (both languages, with photos; last change includes site-content edits)
+  are written by the API.
+* **IndexNow.** Bing and the other IndexNow engines are told within the hour when a page is added or changes
+  (`seo/application/IndexNowNotifier`); its key is derived from `JWT_SECRET` and served at `/<key>.txt`. Only runs
+  when `PUBLIC_URL` is an https address.
 * **Share images.** Previews use a 1200×630 JPEG copy of the photo (`/api/media/share/…`, cached by nginx), since
   uploads are often WebP, which several apps won't show.
 * **Admin.** *Site content → Search & sharing*: site name, home title and description (EN/HI), share image, and the
@@ -275,6 +290,21 @@ mvn -DskipTests package
 
 Both halves share `.editorconfig` (2 spaces; 4 for Java, XML and SQL). Before changing anything that touches live
 data, take a `pg_dump` and rehearse on a local restore of it — real investors use the deployed app.
+
+## Festival looks
+
+*Admin → Festivals* dresses the site for India's festivals — Diwali, Govardhan Puja, Bhai Dooj, Holi, Eid, Christmas,
+New Year, Republic Day and more (24 in `frontend/src/festivals/calendar.ts`). On a festival day the public site (and,
+if allowed, the investor app; never the staff consoles) takes the festival's accent colours, hangs a garland, plays its
+animation (fireworks, diya sparks, gulal, snow, kites…) and shows a greeting card in English and Hindi.
+
+* Each look (colours, decorations, animation, greeting) is in `frontend/src/festivals/looks.ts`; the accents are
+  derived so they always pass the theme's readability checks.
+* Fixed-date festivals repeat every year. Lunar ones carry suggested dates for 2026–27: check them on the admin page
+  and set later years there. A year without dates shows nothing.
+* Admins switch festivals on or off, change dates, and preview any look on the console or on the site
+  (`/?festival=holi`). Their choices are one row in `festival_settings`; the animation code loads only on a festival day.
+* Respects reduced motion (decorations stay, animation stops) and pauses while the tab is hidden.
 
 ## Deploy
 
