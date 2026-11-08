@@ -161,7 +161,12 @@ function ReportForm({ lead, onClosed }: { lead: Lead; onClosed: (lead: Lead) => 
 
       <AnimatePresence initial={false}>
         {outcome === 'INTERESTED_LATER' && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="relative overflow-hidden">
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="relative overflow-hidden"
+          >
             <div className="rounded-2xl bg-amber/60 p-4">
               <Input
                 label="When should we call back? (optional)"
@@ -178,7 +183,9 @@ function ReportForm({ lead, onClosed }: { lead: Lead; onClosed: (lead: Lead) => 
                     onClick={() => setFollowUpOn(monthsFromNow(q.months))}
                     className={cn(
                       'rounded-full px-3 py-1 text-[12px] font-medium ring-1 transition',
-                      followUpOn === monthsFromNow(q.months) ? 'bg-amber-ink text-paper ring-amber-ink' : 'bg-paper text-amber-ink ring-amber-ink/25 hover:ring-amber-ink/60',
+                      followUpOn === monthsFromNow(q.months)
+                        ? 'bg-amber-ink text-paper ring-amber-ink'
+                        : 'bg-paper text-amber-ink ring-amber-ink/25 hover:ring-amber-ink/60',
                     )}
                   >
                     {q.label}
@@ -208,7 +215,13 @@ function ReportForm({ lead, onClosed }: { lead: Lead; onClosed: (lead: Lead) => 
                   selected ? 'text-paper' : 'text-umber ring-1 ring-ink/10 hover:ring-ink/25',
                 )}
               >
-                {selected && <motion.span layoutId="lead-channel" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
+                {selected && (
+                  <motion.span
+                    layoutId="lead-channel"
+                    className="absolute inset-0 rounded-full bg-ink"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
                 <Icon className="relative size-3.5" />
                 <span className="relative">{c.label}</span>
               </button>

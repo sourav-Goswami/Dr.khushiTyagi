@@ -106,11 +106,16 @@ public class SeoMarkup {
         return out.toString();
     }
 
+    /**
+     * Search engines render the app, which loads its text from {@code /api/public/}: that must stay crawlable, or
+     * pages render empty ("This offering isn't listed") in search results. The rest of the API stays out.
+     */
     public String robots(String base) {
         return """
                 User-agent: *
                 Allow: /
                 Allow: /api/media/
+                Allow: /api/public/
                 Disallow: /api/
                 Disallow: /app
                 Disallow: /manage

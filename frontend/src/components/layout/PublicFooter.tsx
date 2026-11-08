@@ -103,7 +103,7 @@ export function PublicFooter() {
           </div>
         </div>
         <Wordmark text={brand.wordmark} />
-        <div className="mt-8 flex flex-col justify-between gap-4 border-t border-paper/10 pt-8 text-[12px] text-paper/45 md:flex-row">
+        <div data-nosnippet className="mt-8 flex flex-col justify-between gap-4 border-t border-paper/10 pt-8 text-[12px] text-paper/45 md:flex-row">
           <div>
             © {new Date().getFullYear()} {company?.name ?? 'MittiMoney Private Limited'} · {rich(f.riskNote)}
           </div>

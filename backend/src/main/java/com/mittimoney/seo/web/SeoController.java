@@ -1,6 +1,7 @@
 package com.mittimoney.seo.web;
 
 import com.mittimoney.seo.SeoProperties;
+import com.mittimoney.seo.application.IndexNowNotifier;
 import com.mittimoney.seo.application.SeoMarkup;
 import com.mittimoney.seo.application.SeoPage;
 import com.mittimoney.seo.application.SeoService;
@@ -11,6 +12,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -36,6 +38,7 @@ public class SeoController {
     private final SeoMarkup markup;
     private final SiteContentService siteContentService;
     private final SeoProperties properties;
+    private final IndexNowNotifier indexNow;
 
     @GetMapping(HEAD + "/**")
     public ResponseEntity<String> head(HttpServletRequest request, @RequestParam(required = false) String lang) {
@@ -60,6 +63,12 @@ public class SeoController {
         String base = base();
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
                 .body(markup.sitemap(seoService.sitemap(base), base));
+    }
+
+    /** IndexNow's proof that we own the site: nginx serves it at {@code /<key>.txt}. */
+    @GetMapping(value = "/api/public/seo/indexnow/{key}.txt", produces = "text/plain;charset=UTF-8")
+    public ResponseEntity<String> indexNowKey(@PathVariable String key) {
+        return key.equals(indexNow.key()) ? ResponseEntity.ok(key) : ResponseEntity.notFound().build();
     }
 
     private static ResponseEntity<String> html(String body) {

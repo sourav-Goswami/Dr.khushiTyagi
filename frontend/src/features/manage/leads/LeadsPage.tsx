@@ -142,10 +142,7 @@ function ClosingSlip({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
         </span>
         {followUp && (
           <span
-            className={cn(
-              'flex items-center gap-1 rounded-full px-2 py-0.5 font-medium',
-              followUp.overdue ? 'bg-blush text-rust' : 'bg-amber text-amber-ink',
-            )}
+            className={cn('flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', followUp.overdue ? 'bg-blush text-rust' : 'bg-amber text-amber-ink')}
           >
             <CalendarClock className="size-3" />
             {followUp.text}

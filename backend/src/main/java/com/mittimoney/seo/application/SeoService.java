@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,14 +48,14 @@ public class SeoService {
         SiteContent site = siteContentService.current();
         String clean = normalize(path);
         if (clean.equals("/")) {
-            return home(site, hindi, base);
+            return described(home(site, hindi, base), site, base, siteUpdated());
         }
         if (clean.equals("/properties")) {
-            return catalogue(site, hindi, base);
+            return described(catalogue(site, hindi, base), site, base, siteUpdated());
         }
         if (clean.startsWith("/properties/") && clean.indexOf('/', 12) < 0) {
             return catalogService.findPublicBySlug(clean.substring(12))
-                    .map(p -> offering(site, p, hindi, base))
+                    .map(p -> described(offering(site, p, hindi, base), site, base, p.getUpdatedAt()))
                     .orElseGet(() -> notFound(site, clean, hindi));
         }
         if (clean.equals("/login") || clean.equals("/signup")) {
@@ -70,7 +71,8 @@ public class SeoService {
     /** Every public page, for the sitemap. */
     public List<SitemapEntry> sitemap(String base) {
         List<Property> offerings = offerings();
-        var latest = offerings.stream().map(Property::getUpdatedAt).filter(Objects::nonNull).max(Comparable::compareTo).orElse(null);
+        Instant latest = Stream.concat(offerings.stream().map(Property::getUpdatedAt), Stream.of(siteContentService.updatedAt()))
+                .filter(Objects::nonNull).max(Comparable::compareTo).orElse(null);
         List<SitemapEntry> entries = new ArrayList<>();
         SiteContent site = siteContentService.current();
         entries.add(new SitemapEntry("/", latest, Stream.of(absolute(base, heroImage(site))).filter(Objects::nonNull).toList()));
@@ -90,7 +92,8 @@ public class SeoService {
     private SeoPage home(SiteContent site, boolean hindi, String base) {
         SiteContent.Hero hero = site.hero();
         String tagline = plain(pick(hero.taglineLead(), hindi) + " " + pick(hero.taglineAccent(), hindi));
-        String title = firstNonBlank(pick(site.seo().title(), hindi), siteName(site) + " · " + tagline);
+        String title = firstNonBlank(pick(site.seo().title(), hindi),
+                siteName(site) + " · " + (hindi ? "दिल्ली NCR में फ्रैक्शनल रियल एस्टेट निवेश" : "Fractional Real Estate Investment in Delhi NCR"));
         String description = firstNonBlank(pick(site.seo().description(), hindi), plain(pick(hero.subtitle(), hindi)));
         List<Property> offerings = offerings();
 
@@ -103,8 +106,15 @@ public class SeoService {
                             "acceptedAnswer", Map.of("@type", "Answer", "text", plain(pick(f.a(), hindi)))))
                     .toList()));
         }
+        // Crawlers that don't run JavaScript (and Bing, which often doesn't) read the same story the page tells.
+        List<String> body = new ArrayList<>();
+        body.add(plain(pick(hero.subtitle(), hindi)));
+        if (faqVisible(site)) {
+            site.faq().forEach(f -> body.add(plain(pick(f.q(), hindi)) + " " + plain(pick(f.a(), hindi))));
+        }
+        body.add(contactLine(site, hindi));
         return new SeoPage("/", hindi, clip(title, TITLE_MAX), clip(description, DESCRIPTION_MAX), SeoPage.INDEX, "website",
-                absolute(base, shareImage(site)), tagline, data, tagline, List.of(plain(pick(hero.subtitle(), hindi))),
+                absolute(base, shareImage(site)), tagline, data, tagline, body.stream().filter(s -> !s.isBlank()).toList(),
                 offeringLinks(offerings, hindi));
     }
 
@@ -119,7 +129,11 @@ public class SeoService {
         String where = cities.isEmpty() ? "" : hindi
                 ? offerings.size() + " प्रॉपर्टी — " + String.join(", ", cities) + "। "
                 : offerings.size() + " offerings in " + String.join(", ", cities) + ". ";
-        String title = (hindi ? "निवेश के लिए प्रॉपर्टी" : "Property offerings") + " · " + siteName(site);
+        String where2 = cities.isEmpty() ? (hindi ? "दिल्ली NCR" : "Delhi NCR") : String.join(", ", cities.subList(0, Math.min(2, cities.size())));
+        String title = (hindi ? where2 + " में प्रॉपर्टी में निवेश करें" : "Invest in Property in " + where2) + " · " + siteName(site);
+        if (title.length() > TITLE_MAX) {
+            title = (hindi ? "निवेश के लिए प्रॉपर्टी" : "Property offerings") + " · " + siteName(site);
+        }
 
         List<Map<String, Object>> data = new ArrayList<>();
         List<Map<String, Object>> items = new ArrayList<>();
@@ -153,10 +167,13 @@ public class SeoService {
         String description = (summary.isEmpty() ? "" : clip(summary, 90).replaceAll("[.।]+$", "") + (devanagari ? "। " : ". "))
                 + String.join(" · ", facts);
 
-        String title = name + (place.isEmpty() ? "" : " — " + place) + " · " + siteName(site);
-        if (title.length() > TITLE_MAX) {
-            title = name + " · " + siteName(site);
-        }
+        String from = SeoText.rupees(p.minInvestment(), hindi);
+        String title = Stream.of(
+                        name + (city == null || city.isBlank() ? "" : ", " + city) + " — " + (hindi ? from + " से निवेश करें" : "Invest from " + from),
+                        name + (place.isEmpty() ? "" : " — " + place),
+                        name)
+                .map(t -> t + " · " + siteName(site))
+                .filter(t -> t.length() <= TITLE_MAX).findFirst().orElse(name + " · " + siteName(site));
         List<String> images = p.getImages().stream().map(PropertyImage::getUrl).map(u -> absolute(base, u)).toList();
 
         Map<String, Object> listing = new LinkedHashMap<>();
@@ -211,6 +228,50 @@ public class SeoService {
         return simple(site, path, hindi, hindi ? "पेज नहीं मिला" : "Page not found", SeoPage.NOINDEX_FOLLOW);
     }
 
+    /**
+     * Adds what every indexable page shares: the organisation behind it and a WebPage describing the page itself, so
+     * search engines tie each result to the brand.
+     */
+    private SeoPage described(SeoPage page, SiteContent site, String base, Instant modified) {
+        if (!page.indexable()) {
+            return page;
+        }
+        List<Map<String, Object>> data = new ArrayList<>(page.structuredData());
+        if (data.stream().noneMatch(d -> "Organization".equals(d.get("@type")))) {
+            data.add(organization(site, base));
+        }
+        String url = url(base, page.path(), page.hindi());
+        Map<String, Object> webPage = new LinkedHashMap<>();
+        webPage.put("@context", "https://schema.org");
+        webPage.put("@type", page.path().equals("/properties") ? "CollectionPage" : "WebPage");
+        webPage.put("@id", url + "#webpage");
+        webPage.put("url", url);
+        webPage.put("name", page.title());
+        putIfPresent(webPage, "description", page.description());
+        webPage.put("inLanguage", page.hindi() ? "hi-IN" : "en-IN");
+        webPage.put("isPartOf", Map.of("@id", base + "/#website"));
+        webPage.put("publisher", Map.of("@id", base + "/#organization"));
+        if (page.image() != null) {
+            webPage.put("primaryImageOfPage", Map.of("@type", "ImageObject", "url", page.image()));
+        }
+        if (modified != null) {
+            webPage.put("dateModified", modified.toString());
+        }
+        data.add(webPage);
+        return new SeoPage(page.path(), page.hindi(), page.title(), page.description(), page.robots(), page.type(), page.image(),
+                page.imageAlt(), data, page.heading(), page.body(), page.links());
+    }
+
+    private Instant siteUpdated() {
+        return siteContentService.updatedAt();
+    }
+
+    private static String contactLine(SiteContent site, boolean hindi) {
+        SiteContent.Company c = site.company();
+        String address = plain(hindi ? firstNonBlank(c.address().hi(), c.address().en()) : c.address().en());
+        return Stream.of(c.name(), address, c.phone(), c.email()).filter(s -> s != null && !s.isBlank()).reduce((a, b) -> a + " · " + b).orElse("");
+    }
+
     // ------------------------------------------------------------------ schema.org
 
     private Map<String, Object> organization(SiteContent site, String base) {
@@ -225,6 +286,9 @@ public class SeoService {
         org.put("logo", absolute(base, firstNonBlank(site.brand().logoUrl(), "/brand/logo.png")));
         org.put("email", company.email());
         org.put("telephone", company.phone());
+        org.put("areaServed", Map.of("@type", "Place", "name", "Delhi NCR, India"));
+        org.put("contactPoint", Map.of("@type", "ContactPoint", "contactType", "customer service", "telephone", company.phone(),
+                "email", company.email(), "areaServed", "IN", "availableLanguage", List.of("English", "Hindi")));
         String address = plain(company.address().en());
         if (!address.isEmpty()) {
             org.put("address", Map.of("@type", "PostalAddress", "streetAddress", address, "addressCountry", "IN"));

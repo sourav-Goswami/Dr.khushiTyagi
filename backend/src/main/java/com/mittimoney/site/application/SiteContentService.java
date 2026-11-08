@@ -50,6 +50,13 @@ public class SiteContentService {
         return content;
     }
 
+    /** When an admin last published content, for search engines' "last modified". */
+    @Transactional(readOnly = true)
+    public java.time.Instant updatedAt() {
+        return jdbc.sql("SELECT updated_at FROM site_settings WHERE id = 1").query(java.sql.Timestamp.class).optional()
+                .map(java.sql.Timestamp::toInstant).orElse(null);
+    }
+
     @Transactional
     public SiteContent save(AuthenticatedUser admin, SiteContent content) {
         SiteCopyValidator.validate(content);

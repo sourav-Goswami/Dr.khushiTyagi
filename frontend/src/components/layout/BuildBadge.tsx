@@ -40,13 +40,7 @@ export function BuildBadge({ className, popoverClassName = 'left-0' }: { classNa
     };
   }, [open]);
 
-  const sync: Sync = !server
-    ? 'unknown'
-    : server.number === PAGE.number
-      ? 'match'
-      : Number(server.number) > Number(PAGE.number)
-        ? 'newer'
-        : 'mismatch';
+  const sync: Sync = !server ? 'unknown' : server.number === PAGE.number ? 'match' : Number(server.number) > Number(PAGE.number) ? 'newer' : 'mismatch';
 
   const dot = { match: 'bg-glow', newer: 'bg-brass-light', mismatch: 'bg-terra', unknown: 'bg-paper/40' }[sync];
   const message = { match: t.inSync, newer: t.newer, mismatch: t.behind, unknown: isError ? t.serverUnknown : '' }[sync];
@@ -59,7 +53,7 @@ export function BuildBadge({ className, popoverClassName = 'left-0' }: { classNa
   };
 
   return (
-    <div ref={root} className={cn('relative inline-block', className)}>
+    <div ref={root} data-nosnippet className={cn('relative inline-block', className)}>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -75,7 +69,10 @@ export function BuildBadge({ className, popoverClassName = 'left-0' }: { classNa
               <Node label={t.website} value={tag(PAGE.number)} />
               <div className="relative mx-2 flex h-7 flex-1 items-center justify-center">
                 <motion.span
-                  className={cn('absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full', sync === 'match' ? 'bg-moss/40' : 'bg-amber-ink/40')}
+                  className={cn(
+                    'absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full',
+                    sync === 'match' ? 'bg-moss/40' : 'bg-amber-ink/40',
+                  )}
                   initial={reduced ? false : { scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
