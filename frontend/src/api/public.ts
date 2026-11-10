@@ -5,6 +5,9 @@ import { keys } from './keys';
 import { useI18n } from '@/i18n/context';
 import { useLocalizedProperty } from '@/site/propertyText';
 import type {
+  AnswerValues,
+  FormPlacement,
+  PublicForm,
   FestivalSettings,
   LeadType,
   Page,
@@ -108,8 +111,35 @@ export function useSiteContent() {
 
 export function useCaptureLead() {
   return useMutation({
-    mutationFn: async (input: { name: string; email: string; phone?: string; message?: string; type: LeadType }) => {
+    mutationFn: async (input: { name: string; email: string; phone?: string; message?: string; type: LeadType; answers?: AnswerValues; locale?: string }) => {
       await http.post('/public/leads', { ...input, phone: input.phone || undefined });
+    },
+  });
+}
+
+/** The form at a place on the site (Request a call, Sign up), as designed in Admin → Forms. */
+export function usePlacedForm(placement: FormPlacement) {
+  return useQuery({
+    queryKey: keys.placedForm(placement),
+    queryFn: async () => (await http.get<PublicForm>(`/public/forms/placed/${placement}`)).data,
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
+/** A form shared by its link (/f/:slug). */
+export function usePublicForm(slug: string) {
+  return useQuery({
+    queryKey: keys.publicForm(slug),
+    queryFn: async () => (await http.get<PublicForm>(`/public/forms/${encodeURIComponent(slug)}`)).data,
+    retry: false,
+  });
+}
+
+export function useSubmitForm(slug: string) {
+  return useMutation({
+    mutationFn: async (input: { answers: AnswerValues; locale: string; website?: string }) => {
+      await http.post(`/public/forms/${encodeURIComponent(slug)}/responses`, input);
     },
   });
 }

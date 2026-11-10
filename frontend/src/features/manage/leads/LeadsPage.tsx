@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarClock, Mail, Pencil, Phone, Stamp } from 'lucide-react';
+import { CalendarClock, ClipboardList, Mail, Pencil, Phone, Stamp } from 'lucide-react';
 import { useLeads, useUpdateLead } from '@/api/manage';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
@@ -68,9 +68,12 @@ export function LeadsPage() {
                       )}
                     </div>
                   </div>
-                  <Badge tone={lead.type === 'CALLBACK' ? 'brass' : 'info'}>{titleCase(lead.type)}</Badge>
+                  <Badge tone={lead.type === 'CALLBACK' ? 'brass' : lead.type === 'FORM' ? 'success' : 'info'}>{titleCase(lead.type)}</Badge>
                 </div>
-                {lead.message && <p className="mt-4 rounded-2xl bg-sand/60 p-4 text-[14px] leading-relaxed text-umber">{lead.message}</p>}
+                {lead.message && lead.type !== 'FORM' && (
+                  <p className="mt-4 rounded-2xl bg-sand/60 p-4 text-[14px] leading-relaxed text-umber">{lead.message}</p>
+                )}
+                {lead.form && <AnswersSlip form={lead.form} />}
                 <ClosingSlip lead={lead} onEdit={() => setClosing(lead)} />
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[12px] text-mute">{relativeTime(lead.createdAt)}</span>
@@ -100,6 +103,25 @@ export function LeadsPage() {
       </div>
       <CloseLeadDialog lead={closing} onClose={() => setClosing(null)} />
     </>
+  );
+}
+
+/** The extra questions this person answered on the form they came through (Admin → Forms). */
+function AnswersSlip({ form }: { form: NonNullable<Lead['form']> }) {
+  return (
+    <div className="mt-4 overflow-hidden rounded-2xl border border-ink/[0.07] bg-cream/60">
+      <div className="flex items-center gap-2 border-b border-ink/[0.06] px-4 py-2 text-[11.5px] font-medium tracking-wide text-umber/80 uppercase">
+        <ClipboardList className="size-3.5 text-brass-deep" /> {form.title}
+      </div>
+      <dl className="grid gap-x-5 gap-y-2.5 px-4 py-3 sm:grid-cols-2">
+        {form.answers.map((a, i) => (
+          <motion.div key={a.field} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="min-w-0">
+            <dt className="text-[11.5px] text-mute">{a.label}</dt>
+            <dd className="mt-0.5 text-[14px] leading-snug break-words whitespace-pre-line text-ink">{a.display}</dd>
+          </motion.div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

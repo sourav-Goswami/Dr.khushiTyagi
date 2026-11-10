@@ -1,5 +1,7 @@
 package com.mittimoney.seo.application;
 
+import com.mittimoney.form.application.FormService;
+import com.mittimoney.form.domain.FormContent;
 import com.mittimoney.property.application.PropertyCatalogService;
 import com.mittimoney.property.domain.Property;
 import com.mittimoney.property.domain.PropertyImage;
@@ -42,6 +44,7 @@ public class SeoService {
 
     private final SiteContentService siteContentService;
     private final PropertyCatalogService catalogService;
+    private final FormService formService;
 
     /** The page at {@code path} ({@code /properties/aangan-vatika}); {@code base} is the site's absolute address. */
     public SeoPage page(String path, boolean hindi, String base) {
@@ -61,6 +64,11 @@ public class SeoService {
         if (clean.equals("/login") || clean.equals("/signup")) {
             String title = clean.equals("/login") ? (hindi ? "साइन इन करें" : "Sign in") : (hindi ? "खाता बनाएँ" : "Create your account");
             return simple(site, clean, hindi, title, SeoPage.NOINDEX_FOLLOW);
+        }
+        if (clean.startsWith("/f/") && clean.indexOf('/', 3) < 0) {
+            return formService.published(clean.substring(3))
+                    .map(form -> sharedForm(site, clean, hindi, form))
+                    .orElseGet(() -> notFound(site, clean, hindi));
         }
         if (PRIVATE.stream().anyMatch(p -> clean.equals(p) || clean.startsWith(p + "/"))) {
             return simple(site, clean, hindi, null, SeoPage.NOINDEX);
@@ -222,6 +230,23 @@ public class SeoService {
         String full = title == null ? siteName(site) : title + " · " + siteName(site);
         return new SeoPage(path, hindi, full, "", robots, "website", null, null, List.of(), title == null ? siteName(site) : title,
                 List.of(), List.of(new SeoPage.Link(siteName(site), "/")));
+    }
+
+    /** A form shared by link: its own title and description in link previews, but kept out of search results. */
+    private SeoPage sharedForm(SiteContent site, String path, boolean hindi, FormService.Form form) {
+        FormContent content = form.content();
+        String title = pick(content.title(), hindi);
+        String description = clip(pick(content.description(), hindi), DESCRIPTION_MAX);
+        SeoPage page = simple(site, path, hindi, title, SeoPage.NOINDEX_FOLLOW);
+        return new SeoPage(page.path(), hindi, page.title(), description, page.robots(), page.type(), page.image(), page.imageAlt(),
+                page.structuredData(), page.heading(), page.body(), page.links());
+    }
+
+    private static String pick(FormContent.Text text, boolean hindi) {
+        if (text == null) {
+            return "";
+        }
+        return hindi && text.hi() != null && !text.hi().isBlank() ? text.hi().trim() : text.english();
     }
 
     private SeoPage notFound(SiteContent site, String path, boolean hindi) {

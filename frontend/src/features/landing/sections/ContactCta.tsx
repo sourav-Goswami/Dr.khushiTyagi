@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'motion/react';
@@ -8,9 +8,14 @@ import { ArrowUpRight, Check, Mail, MapPin, MessageCircle, Phone } from 'lucide-
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { useCaptureLead, useSiteContent } from '@/api/public';
-import { errorMessage } from '@/lib/http';
+import { toProblem } from '@/lib/http';
 import { cn } from '@/lib/cn';
 import { useLocalized, useMessages, type Messages } from '@/i18n';
+import { useI18n } from '@/i18n/context';
+import { PlacedFields } from '@/forms/PlacedFields';
+import { usePlacedFields, withPlacedRules } from '@/forms/placed';
+import { answerErrorsFrom, answersToSend, requiredWording } from '@/forms/logic';
+import type { AnswerValues } from '@/types/api';
 import { useSection } from '@/site/useSite';
 import { track } from '@/analytics/tracker';
 import { plain, rich } from '@/lib/rich';
@@ -25,6 +30,7 @@ const buildSchema = (v: Messages['validation']) =>
       .regex(/^(\+?[0-9 ]{10,15})?$/, v.phone)
       .optional(),
     message: z.string().max(2000).optional(),
+    answers: z.record(z.string(), z.any()).optional(),
   });
 type Values = z.infer<ReturnType<typeof buildSchema>>;
 
@@ -38,16 +44,42 @@ export function ContactCta() {
   const { data: site } = useSiteContent();
   const tx = useLocalized();
   const company = site?.company;
-  const form = useForm<Values>({ resolver: zodResolver(buildSchema(messages.validation)) });
+  const { locale } = useI18n();
+  // The questions come from Admin → Forms → Request a call; until they load it's the four fields below.
+  const fields = usePlacedFields('CALLBACK');
+  const rules = useRef({ fields, messages });
+  useEffect(() => {
+    rules.current = { fields, messages };
+  });
+  const resolver: Resolver<Values> = (values, context, options) =>
+    zodResolver(withPlacedRules(buildSchema(rules.current.messages.validation), rules.current.fields, rules.current.messages.forms))(
+      values,
+      context,
+      options,
+    ) as ReturnType<Resolver<Values>>;
+  const form = useForm<Values>({ resolver });
+  const answers = (useWatch({ control: form.control, name: 'answers' }) ?? {}) as AnswerValues;
+  const errors = form.formState.errors;
+  const fieldText = (key: string, fallback: string) => {
+    const field = fields.find((f) => f.system === key);
+    return tx(field?.placeholder) || tx(field?.label) || requiredWording(fallback, field?.required);
+  };
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await capture.mutateAsync({ ...values, type: 'CALLBACK' });
+      const { answers: given, ...lead } = values;
+      await capture.mutateAsync({ ...lead, answers: answersToSend(fields, (given ?? {}) as AnswerValues), type: 'CALLBACK', locale });
       track('LEAD_SUBMITTED');
       form.reset();
       toast.success(t.success);
     } catch (error) {
-      toast.error(errorMessage(error));
+      const problem = toProblem(error);
+      Object.entries(answerErrorsFrom(problem.errors)).forEach(([id, message]) => form.setError(`answers.${id}` as 'answers', { message }));
+      ['name', 'email', 'phone', 'message'].forEach((key) => {
+        const message = problem.errors?.[key];
+        if (message) form.setError(key as 'name', { message });
+      });
+      toast.error(problem.detail);
     }
   });
 
@@ -96,20 +128,54 @@ export function ContactCta() {
           <div className="font-display text-2xl">{rich(t.formTitle)}</div>
           <p className="mt-1 text-[14px] text-paper/50">{rich(t.formSubtitle)}</p>
           <div className="mt-7 space-y-3">
-            <input placeholder={plain(t.name)} className={cn(darkInput, form.formState.errors.name && 'border-rust')} {...form.register('name')} />
-            <input
-              placeholder={plain(t.email)}
-              type="email"
-              className={cn(darkInput, form.formState.errors.email && 'border-rust')}
-              {...form.register('email')}
+            <PlacedFields
+              fields={fields}
+              skin="dark"
+              answers={answers}
+              onAnswers={(next) => form.setValue('answers', next, { shouldValidate: form.formState.isSubmitted })}
+              errors={errors.answers as Partial<Record<string, { message?: string }>> | undefined}
+              renderSystem={(key) => {
+                switch (key) {
+                  case 'name':
+                    return (
+                      <input
+                        placeholder={fieldText('name', plain(t.name))}
+                        className={cn(darkInput, errors.name && 'border-rust')}
+                        {...form.register('name')}
+                      />
+                    );
+                  case 'email':
+                    return (
+                      <input
+                        placeholder={fieldText('email', plain(t.email))}
+                        type="email"
+                        className={cn(darkInput, errors.email && 'border-rust')}
+                        {...form.register('email')}
+                      />
+                    );
+                  case 'phone':
+                    return (
+                      <input
+                        placeholder={fieldText('phone', plain(t.phone))}
+                        type="tel"
+                        className={cn(darkInput, errors.phone && 'border-rust')}
+                        {...form.register('phone')}
+                      />
+                    );
+                  case 'message':
+                    return (
+                      <textarea
+                        placeholder={fieldText('message', plain(t.message))}
+                        rows={3}
+                        className={cn(darkInput, 'h-auto py-3', errors.message && 'border-rust')}
+                        {...form.register('message')}
+                      />
+                    );
+                  default:
+                    return null;
+                }
+              }}
             />
-            <input
-              placeholder={plain(t.phone)}
-              type="tel"
-              className={cn(darkInput, form.formState.errors.phone && 'border-rust')}
-              {...form.register('phone')}
-            />
-            <textarea placeholder={plain(t.message)} rows={3} className={cn(darkInput, 'h-auto py-3')} {...form.register('message')} />
           </div>
           <Button
             type="submit"

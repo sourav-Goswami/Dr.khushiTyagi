@@ -4,6 +4,8 @@ export const keys = {
   site: ['public', 'site'] as const,
   build: ['public', 'build'] as const,
   festivals: ['public', 'festivals'] as const,
+  placedForm: (placement: string) => ['public', 'form', 'placed', placement] as const,
+  publicForm: (slug: string) => ['public', 'form', slug] as const,
   hindiNames: ['public', 'hindi-names'] as const,
   properties: (params?: object) => ['properties', params ?? {}] as const,
   property: (slug: string) => ['property', slug] as const,
@@ -47,5 +49,8 @@ export const keys = {
     audit: (page: number) => ['admin', 'audit', page] as const,
     backups: ['admin', 'backups'] as const,
     festivals: ['admin', 'festivals'] as const,
+    forms: ['admin', 'forms'] as const,
+    form: (id: string) => ['admin', 'forms', id] as const,
+    formResponses: (id: string) => ['admin', 'forms', id, 'responses'] as const,
   },
 };

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AnimatePresence, motion } from 'motion/react';
@@ -12,7 +12,12 @@ import { Input } from '@/components/ui/Field';
 import { homeFor, useLogin, useRegister } from '@/api/auth';
 import { track } from '@/analytics/tracker';
 import { toProblem } from '@/lib/http';
-import { LanguageToggle, useMessages, type Messages } from '@/i18n';
+import { LanguageToggle, useLocalized, useMessages, type Messages } from '@/i18n';
+import { useI18n } from '@/i18n/context';
+import { PlacedFields } from '@/forms/PlacedFields';
+import { usePlacedFields, withPlacedRules } from '@/forms/placed';
+import { answerErrorsFrom, answersToSend, requiredWording } from '@/forms/logic';
+import type { AnswerValues } from '@/types/api';
 
 const loginSchema = (v: Messages['validation']) =>
   z.object({
@@ -30,6 +35,7 @@ const signupSchema = (v: Messages['validation']) =>
       .regex(/^(\+?[0-9 ]{10,15})?$/, v.phone)
       .optional(),
     password: z.string().min(8, v.min8).regex(/[a-z]/, v.lowercase).regex(/[A-Z]/, v.uppercase).regex(/\d/, v.digit),
+    answers: z.record(z.string(), z.any()).optional(),
   });
 
 type LoginValues = z.infer<ReturnType<typeof loginSchema>>;
@@ -171,18 +177,41 @@ function SignupForm() {
   const messages = useMessages();
   const t = messages.auth;
   const [showPassword, setShowPassword] = useState(false);
-  const form = useForm<SignupValues>({ resolver: zodResolver(signupSchema(messages.validation)) });
+  const tx = useLocalized();
+  const { locale } = useI18n();
+  // The questions come from Admin → Forms → Sign up; until they load it's the four fields below.
+  const fields = usePlacedFields('SIGNUP');
+  const rules = useRef({ fields, messages });
+  useEffect(() => {
+    rules.current = { fields, messages };
+  });
+  const resolver: Resolver<SignupValues> = (values, context, options) =>
+    zodResolver(withPlacedRules(signupSchema(rules.current.messages.validation), rules.current.fields, rules.current.messages.forms))(
+      values,
+      context,
+      options,
+    ) as ReturnType<Resolver<SignupValues>>;
+  const form = useForm<SignupValues>({ resolver });
+  const answers = (useWatch({ control: form.control, name: 'answers' }) ?? {}) as AnswerValues;
+  const text = (key: string, part: 'label' | 'placeholder', fallback: string) => {
+    const field = fields.find((f) => f.system === key);
+    return tx(field?.[part]) || requiredWording(fallback, field?.required);
+  };
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const user = await register.mutateAsync(values);
+      const { answers: given, ...account } = values;
+      const user = await register.mutateAsync({ ...account, answers: answersToSend(fields, (given ?? {}) as AnswerValues), locale });
       track('SIGN_UP');
       toast.success(t.accountCreated, { description: t.completeProfileNext });
       navigate(user.role === 'INVESTOR' ? '/app/onboarding' : homeFor(user), { replace: true });
     } catch (error) {
       const problem = toProblem(error);
       if (problem.errors) {
-        Object.entries(problem.errors).forEach(([field, message]) => form.setError(field as keyof SignupValues, { message }));
+        Object.entries(problem.errors).forEach(([field, message]) => {
+          if (!field.startsWith('answers.')) form.setError(field as keyof SignupValues, { message });
+        });
+        Object.entries(answerErrorsFrom(problem.errors)).forEach(([id, message]) => form.setError(`answers.${id}` as 'answers', { message }));
       }
       toast.error(problem.detail);
     }
@@ -195,21 +224,66 @@ function SignupForm() {
       <h1 className="mt-3 font-display text-4xl text-ink">{t.signupTitle}</h1>
       <p className="mt-2 text-mute">{t.signupSubtitle}</p>
       <form onSubmit={onSubmit} className="mt-10 space-y-5" noValidate>
-        <Input label={t.fullName} autoComplete="name" placeholder={t.fullNamePlaceholder} error={errors.fullName?.message} {...form.register('fullName')} />
-        <Input label={t.email} type="email" autoComplete="email" placeholder={t.emailPlaceholder} error={errors.email?.message} {...form.register('email')} />
-        <Input label={t.mobile} type="tel" autoComplete="tel" placeholder={t.mobilePlaceholder} error={errors.phone?.message} {...form.register('phone')} />
-        <div className="relative">
-          <Input
-            label={t.password}
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder={t.newPasswordPlaceholder}
-            hint={t.passwordHint}
-            error={errors.password?.message}
-            {...form.register('password')}
-          />
-          <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
-        </div>
+        <PlacedFields
+          fields={fields}
+          skin="light"
+          answers={answers}
+          onAnswers={(next) => form.setValue('answers', next, { shouldValidate: form.formState.isSubmitted })}
+          errors={errors.answers as Partial<Record<string, { message?: string }>> | undefined}
+          renderSystem={(key) => {
+            switch (key) {
+              case 'fullName':
+                return (
+                  <Input
+                    label={text('fullName', 'label', t.fullName)}
+                    autoComplete="name"
+                    placeholder={text('fullName', 'placeholder', t.fullNamePlaceholder)}
+                    error={errors.fullName?.message}
+                    {...form.register('fullName')}
+                  />
+                );
+              case 'email':
+                return (
+                  <Input
+                    label={text('email', 'label', t.email)}
+                    type="email"
+                    autoComplete="email"
+                    placeholder={text('email', 'placeholder', t.emailPlaceholder)}
+                    error={errors.email?.message}
+                    {...form.register('email')}
+                  />
+                );
+              case 'phone':
+                return (
+                  <Input
+                    label={text('phone', 'label', t.mobile)}
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder={text('phone', 'placeholder', t.mobilePlaceholder)}
+                    error={errors.phone?.message}
+                    {...form.register('phone')}
+                  />
+                );
+              case 'password':
+                return (
+                  <div className="relative">
+                    <Input
+                      label={text('password', 'label', t.password)}
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder={text('password', 'placeholder', t.newPasswordPlaceholder)}
+                      hint={t.passwordHint}
+                      error={errors.password?.message}
+                      {...form.register('password')}
+                    />
+                    <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
+                  </div>
+                );
+              default:
+                return null;
+            }
+          }}
+        />
         <Button type="submit" size="lg" className="w-full" loading={register.isPending} iconRight={<ArrowRight className="size-4" />}>
           {t.createAccount}
         </Button>

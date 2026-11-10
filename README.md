@@ -291,6 +291,28 @@ mvn -DskipTests package
 Both halves share `.editorconfig` (2 spaces; 4 for Java, XML and SQL). Before changing anything that touches live
 data, take a `pg_dump` and rehearse on a local restore of it — real investors use the deployed app.
 
+## Forms
+
+Admin → Forms builds forms with any mix of questions: short and long answers, email, phone, number, date, one choice,
+many choices, dropdown, yes/no, star or 1–10 rating, an agreement box, and headings between sections. Each question
+can be required or optional, carry help text and a placeholder in English and Hindi, and be shown only when an
+earlier choice was answered a certain way.
+
+- **Forms on the site.** *Request a call* (home page) and *Sign up* are forms too. Their built-in fields (name,
+  email, phone, message / password) keep their exact look and can be moved and relabelled, but not removed; phone
+  and message can be made required or hidden. Extra questions render in the same style. A call request's answers
+  are kept with its lead (shown on the lead card in Leads); a sign-up's with the new account. Until the form design
+  loads, or if it can't, the site falls back to the built-in fields alone. Passwords are never stored in responses.
+- **Forms shared by link** live at `/f/<link>` with a colour, a one-page or one-question-at-a-time layout, and a
+  thank-you screen. Drafts are invisible; closed forms show a polite note. With *Add each response to Leads*, a
+  response also becomes a lead (the form needs a required question marked as the person's name and one as their
+  email). Link previews use the form's title and description; the pages are `noindex`.
+- **Responses** — totals, a 30-day chart, a summary per question, each response, and a spreadsheet download
+  (UTF-8, so Hindi survives Excel). The API checks every answer against the form again, ignores answers to hidden
+  questions, rate-limits by IP, and silently drops bots that fill a hidden decoy field.
+- Answers are a snapshot (question wording included), so editing a form never rewrites old responses. Tables:
+  `forms` (one JSON design per form) and `form_responses`.
+
 ## Festival looks
 
 *Admin → Festivals* dresses the site for India's festivals — Diwali, Govardhan Puja, Bhai Dooj, Holi, Eid, Christmas,

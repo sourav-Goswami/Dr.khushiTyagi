@@ -3,7 +3,12 @@ import { http } from '@/lib/http';
 import { queryClient } from '@/lib/queryClient';
 import { keys } from './keys';
 import type {
+  AdminForm,
   AdminOverview,
+  FormContent,
+  FormResponse,
+  FormStatus,
+  FormSummary,
   AuditEvent,
   BackupConnectionCheck,
   FestivalSettings,
@@ -131,6 +136,79 @@ export function useSaveFestivals() {
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.admin.festivals, saved);
       queryClient.setQueryData(keys.festivals, saved);
+    },
+  });
+}
+
+// ---------------------------------------------------------------- forms
+
+export function useAdminForms() {
+  return useQuery({ queryKey: keys.admin.forms, queryFn: async () => (await http.get<FormSummary[]>('/admin/forms')).data });
+}
+
+export function useAdminForm(id: string) {
+  return useQuery({ queryKey: keys.admin.form(id), queryFn: async () => (await http.get<AdminForm>(`/admin/forms/${id}`)).data });
+}
+
+/** The site's copy of a form is cached publicly for a minute; drop ours so a preview shows the change at once. */
+function formChanged(form?: AdminForm) {
+  if (form) queryClient.setQueryData(keys.admin.form(form.id), form);
+  queryClient.invalidateQueries({ queryKey: keys.admin.forms });
+  queryClient.invalidateQueries({ queryKey: ['public', 'form'] });
+}
+
+export function useCreateForm() {
+  return useMutation({
+    mutationFn: async (content: FormContent) => (await http.post<AdminForm>('/admin/forms', content)).data,
+    onSuccess: formChanged,
+  });
+}
+
+export function useSaveForm(id: string) {
+  return useMutation({
+    mutationFn: async (input: { version: number; slug?: string; status?: FormStatus; content: FormContent }) =>
+      (await http.put<AdminForm>(`/admin/forms/${id}`, input)).data,
+    onSuccess: formChanged,
+  });
+}
+
+export function useDuplicateForm() {
+  return useMutation({
+    mutationFn: async (id: string) => (await http.post<AdminForm>(`/admin/forms/${id}/duplicate`)).data,
+    onSuccess: formChanged,
+  });
+}
+
+export function useDeleteForm() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.delete(`/admin/forms/${id}`);
+      return id;
+    },
+    onSuccess: (id) => {
+      queryClient.removeQueries({ queryKey: keys.admin.form(id) });
+      formChanged();
+    },
+  });
+}
+
+export function useFormResponses(id: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.admin.formResponses(id),
+    queryFn: async () => (await http.get<FormResponse[]>(`/admin/forms/${id}/responses`)).data,
+    enabled,
+  });
+}
+
+export function useDeleteFormResponse(formId: string) {
+  return useMutation({
+    mutationFn: async (responseId: string) => {
+      await http.delete(`/admin/forms/${formId}/responses/${responseId}`);
+      return responseId;
+    },
+    onSuccess: (responseId) => {
+      queryClient.setQueryData<FormResponse[]>(keys.admin.formResponses(formId), (old) => old?.filter((r) => r.id !== responseId));
+      queryClient.invalidateQueries({ queryKey: keys.admin.forms });
     },
   });
 }

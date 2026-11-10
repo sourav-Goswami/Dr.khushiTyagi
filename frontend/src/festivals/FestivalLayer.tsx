@@ -55,7 +55,7 @@ export function FestivalLayer({ router }: { router: RouterLike }) {
         area={area}
         colours={all || settings!.colours}
         effects={all || settings!.effects}
-        greeting={all || settings!.greeting}
+        greeting={(all || settings!.greeting) && !path.startsWith('/f/')}
         preview={stop ? { onStop: stop } : undefined}
       />
     </Suspense>

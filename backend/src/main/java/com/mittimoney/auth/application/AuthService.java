@@ -1,5 +1,7 @@
 package com.mittimoney.auth.application;
 
+import com.mittimoney.form.application.FormService;
+import com.mittimoney.form.domain.Placement;
 import com.mittimoney.shared.error.UnauthorizedException;
 import com.mittimoney.shared.security.AuthenticatedUser;
 import com.mittimoney.shared.security.JwtService;
@@ -14,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -30,15 +34,27 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final RateLimiter rateLimiter;
+    private final FormService formService;
     private final Clock clock;
 
     /** Compared against when the email is unknown, so response time doesn't reveal which emails exist. */
     private volatile String dummyHash;
 
     @Transactional
-    public Session register(String email, String password, String fullName, String phone, String clientIp) {
+    public Session register(String email, String password, String fullName, String phone, Map<String, Object> answers,
+                            String locale, String clientIp) {
         rateLimiter.check("signup:" + clientIp, MAX_SIGNUPS_PER_IP, SIGNUP_WINDOW);
-        User user = userService.registerInvestor(email, password, fullName, phone);
+        // The Sign up form from Admin → Forms: it may require the phone, hide it, or ask more questions.
+        Map<String, String> system = new HashMap<>();
+        system.put("fullName", fullName);
+        system.put("email", email);
+        system.put("phone", phone);
+        system.put("password", password);
+        FormService.Checked checked = formService.check(Placement.SIGNUP, answers, system);
+        String keptPhone = checked.hidden().contains("phone") ? null : phone;
+        User user = userService.registerInvestor(email, password, fullName, keptPhone);
+        userRepository.flush();
+        formService.record(checked.formId(), checked.answers(), null, user.getId(), locale);
         return startSession(user);
     }
 

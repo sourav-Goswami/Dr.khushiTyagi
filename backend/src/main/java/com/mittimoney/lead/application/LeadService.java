@@ -1,5 +1,7 @@
 package com.mittimoney.lead.application;
 
+import com.mittimoney.form.application.FormService;
+import com.mittimoney.form.domain.Placement;
 import com.mittimoney.lead.domain.Lead;
 import com.mittimoney.lead.domain.LeadChannel;
 import com.mittimoney.lead.domain.LeadOutcome;
@@ -22,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -32,12 +36,38 @@ public class LeadService {
     private final RateLimiter rateLimiter;
     private final UserRepository userRepository;
     private final AuditService auditService;
+    private final FormService formService;
     private final Clock clock;
 
+    /**
+     * A request from the home page. A call request follows the Request a call form built in Admin → Forms: which of its
+     * optional fields are required or hidden, and any extra questions, whose answers are kept with the lead.
+     */
     @Transactional
-    public Lead capture(String clientIp, String name, String email, String phone, String message, LeadType type) {
+    public Lead capture(String clientIp, String name, String email, String phone, String message, LeadType type,
+                        Map<String, Object> answers, String locale) {
         rateLimiter.check("lead:" + clientIp, 5, Duration.ofHours(1));
-        return leadRepository.save(new Lead(name.trim(), email.trim(), phone, message, type));
+        if (type != LeadType.CALLBACK) {
+            return leadRepository.save(new Lead(name.trim(), email.trim(), phone, message, type));
+        }
+        Map<String, String> system = new HashMap<>();
+        system.put("name", name);
+        system.put("email", email);
+        system.put("phone", phone);
+        system.put("message", message);
+        FormService.Checked checked = formService.check(Placement.CALLBACK, answers, system);
+        String keptPhone = checked.hidden().contains("phone") || phone == null || phone.isBlank() ? null : phone.trim();
+        String keptMessage = checked.hidden().contains("message") || message == null || message.isBlank() ? null : message.trim();
+        // Written now: the answers that follow point at it.
+        Lead lead = leadRepository.saveAndFlush(new Lead(name.trim(), email.trim(), keptPhone, keptMessage, type));
+        formService.record(checked.formId(), checked.answers(), lead.getId(), null, locale);
+        return lead;
+    }
+
+    /** A lead from a shared form set to add its responses to Leads; the form's own limiter already applied. */
+    @Transactional
+    public Lead fromForm(String name, String email, String phone, String message) {
+        return leadRepository.saveAndFlush(new Lead(name.trim(), email.trim(), phone, message, LeadType.FORM));
     }
 
     @Transactional(readOnly = true)

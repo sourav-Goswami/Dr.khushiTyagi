@@ -35,7 +35,7 @@ public class AuthController {
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody AuthRequests.Register request,
                                                  HttpServletRequest http) {
         var session = authService.register(request.email(), request.password(), request.fullName(), request.phone(),
-                ClientIp.of(http));
+                request.answers(), request.locale(), ClientIp.of(http));
         return withSession(HttpStatus.CREATED, session);
     }
 

@@ -30,7 +30,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException ex) {
-        return problem(ex.getStatus(), ex.getCode(), ex.getMessage());
+        ProblemDetail body = problem(ex.getStatus(), ex.getCode(), ex.getMessage());
+        if (ex instanceof FieldErrorsException fields) {
+            body.setProperty("errors", fields.getErrors());
+        }
+        return body;
     }
 
     @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class})

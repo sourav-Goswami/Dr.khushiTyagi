@@ -50,6 +50,7 @@ export const router = createBrowserRouter([
           { path: '/properties/:slug', element: page(() => import('@/features/properties/PropertyDetailPage'), 'PropertyDetailPage') },
         ],
       },
+      { path: '/f/:slug', element: page(() => import('@/forms/FormPage'), 'FormPage') },
       { path: '/login', element: <GuestOnly>{page(() => import('@/features/auth/AuthPage'), 'LoginPage')}</GuestOnly> },
       { path: '/signup', element: <GuestOnly>{page(() => import('@/features/auth/AuthPage'), 'SignupPage')}</GuestOnly> },
       {
@@ -119,6 +120,8 @@ export const router = createBrowserRouter([
               { path: 'site', element: page(() => import('@/features/admin/site/SiteContentPage'), 'SiteContentPage') },
               { path: 'backups', element: page(() => import('@/features/admin/backups/BackupsPage'), 'BackupsPage') },
               { path: 'festivals', element: page(() => import('@/features/admin/festivals/FestivalsPage'), 'FestivalsPage') },
+              { path: 'forms', element: page(() => import('@/features/admin/forms/FormsPage'), 'FormsPage') },
+              { path: 'forms/:id', element: page(() => import('@/features/admin/forms/FormBuilderPage'), 'FormBuilderPage') },
             ],
           },
         ],

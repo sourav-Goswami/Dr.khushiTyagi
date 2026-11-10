@@ -2,13 +2,16 @@ import { useMutation } from '@tanstack/react-query';
 import { http } from '@/lib/http';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/stores/authStore';
-import type { AuthResponse, User } from '@/types/api';
+import type { AnswerValues, AuthResponse, User } from '@/types/api';
 
 export interface RegisterInput {
   fullName: string;
   email: string;
   phone?: string;
   password: string;
+  /** Answers to the extra questions on the Sign up form (Admin → Forms). */
+  answers?: AnswerValues;
+  locale?: string;
 }
 
 function startSession(data: AuthResponse) {

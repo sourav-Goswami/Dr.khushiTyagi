@@ -470,7 +470,7 @@ export interface AuditEvent {
   createdAt: string;
 }
 
-export type LeadType = 'CONTACT' | 'CALLBACK';
+export type LeadType = 'CONTACT' | 'CALLBACK' | 'FORM';
 export type LeadStatus = 'NEW' | 'CONTACTED' | 'CLOSED';
 export type LeadOutcome = 'INVESTED' | 'INTERESTED_LATER' | 'NOT_INTERESTED' | 'NOT_REACHABLE' | 'WRONG_DETAILS' | 'OTHER';
 export type LeadChannel = 'PHONE' | 'WHATSAPP' | 'EMAIL' | 'IN_PERSON';
@@ -494,7 +494,121 @@ export interface Lead {
   status: LeadStatus;
   createdAt: string;
   closingReport?: ClosingReport;
+  /** The form the lead came through, with the answers beyond name, email, phone and message. */
+  form?: { formId: string; title: string; answers: FormAnswer[] };
 }
+
+// ---------------------------------------------------------------- forms
+
+export type FieldType =
+  | 'SHORT_TEXT'
+  | 'LONG_TEXT'
+  | 'EMAIL'
+  | 'PHONE'
+  | 'NUMBER'
+  | 'DATE'
+  | 'SINGLE_CHOICE'
+  | 'MULTI_CHOICE'
+  | 'DROPDOWN'
+  | 'RATING'
+  | 'YES_NO'
+  | 'CONSENT'
+  | 'STATEMENT';
+
+export type FormPlacement = 'CALLBACK' | 'SIGNUP';
+export type FormStatus = 'DRAFT' | 'OPEN' | 'CLOSED';
+export type FormTheme = 'brass' | 'moss' | 'terra' | 'ink' | 'sky' | 'rose';
+
+export interface FormOption {
+  id: string;
+  label: LocalizedText;
+}
+
+/**
+ * One question. `system` marks a built-in field of a placed form (name, email…), `contact` the questions a shared form
+ * turns into a lead. `min`/`max`: a number's range, a rating's scale, how many boxes to tick, or a text's length.
+ */
+export interface FormField {
+  id: string;
+  type: FieldType;
+  label?: LocalizedText;
+  help?: LocalizedText;
+  placeholder?: LocalizedText;
+  required?: boolean;
+  hidden?: boolean;
+  system?: string;
+  contact?: 'name' | 'email' | 'phone';
+  options?: FormOption[];
+  min?: number;
+  max?: number;
+  showIf?: { field: string; equals: string };
+}
+
+export interface FormSettings {
+  submitLabel?: LocalizedText;
+  successTitle?: LocalizedText;
+  successMessage?: LocalizedText;
+  layout?: 'classic' | 'conversational';
+  createLead?: boolean;
+  theme?: FormTheme;
+}
+
+export interface FormContent {
+  title: LocalizedText;
+  description?: LocalizedText;
+  fields: FormField[];
+  settings: FormSettings;
+}
+
+export interface PublicForm {
+  slug: string;
+  placement?: FormPlacement;
+  status: FormStatus;
+  content: FormContent;
+}
+
+export interface AdminForm extends PublicForm {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+}
+
+export interface FormSummary {
+  id: string;
+  slug: string;
+  placement?: FormPlacement;
+  status: FormStatus;
+  title: LocalizedText;
+  theme?: FormTheme;
+  questions: number;
+  responses: number;
+  lastResponseAt?: string;
+  /** Responses per day, oldest first, ending today (India time). */
+  trend: number[];
+  updatedAt: string;
+}
+
+export interface FormAnswer {
+  field: string;
+  label: string;
+  type: FieldType;
+  value: string | number | boolean | string[];
+  display: string;
+  system: boolean;
+}
+
+export interface FormResponse {
+  id: string;
+  answers: FormAnswer[];
+  leadId?: string;
+  userId?: string;
+  locale?: string;
+  createdAt: string;
+}
+
+/** Answers keyed by question id, as the browser holds them while someone fills a form in. */
+export type AnswerValues = Record<string, string | string[] | number | boolean | undefined>;
 
 /** A piece of public-site copy in both languages; a blank Hindi version falls back to English. */
 export interface LocalizedText {
