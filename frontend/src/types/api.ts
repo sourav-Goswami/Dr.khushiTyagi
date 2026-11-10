@@ -658,6 +658,39 @@ export interface SiteContent {
   theme?: Record<string, string>;
   /** Search results and link previews; blanks fall back to the hero. Absent on content saved before it existed. */
   seo?: SiteSeo;
+  /** The footer as configured in Site content; absent means the built-in footer. */
+  footer?: SiteFooter;
+}
+
+/** What a footer link does: go to a page, open a website, show text in a window, open a PDF, or nothing. */
+export type FooterLinkKind = 'PAGE' | 'URL' | 'TEXT' | 'FILE' | 'NONE';
+
+export interface FooterLink {
+  id: string;
+  label: LocalizedText;
+  kind: FooterLinkKind;
+  href?: string;
+  body?: LocalizedText;
+  fileUrl?: string;
+  fileName?: string;
+  /** "Last updated" note shown with a text or a document. */
+  updated?: string;
+  hidden: boolean;
+}
+
+export interface FooterColumn {
+  id: string;
+  title: LocalizedText;
+  links: FooterLink[];
+}
+
+export interface SiteFooter {
+  /** Bottom-left line; `{year}` and `{company}` are filled in. */
+  smallPrint: LocalizedText;
+  contactTitle: LocalizedText;
+  showContact: boolean;
+  columns: FooterColumn[];
+  legal: FooterLink[];
 }
 
 export interface SiteSeo {

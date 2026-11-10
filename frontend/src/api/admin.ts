@@ -66,6 +66,20 @@ export function useSaveSiteContent() {
   });
 }
 
+/** Uploads a PDF for a footer link; used once content that points at it is published. */
+export function useUploadSiteDocument() {
+  return useMutation({
+    mutationFn: async ({ file, onProgress }: { file: File; onProgress?: (fraction: number) => void }) => {
+      const form = new FormData();
+      form.append('file', file);
+      const response = await http.post<{ url: string; name: string; sizeBytes: number }>('/admin/site/documents', form, {
+        onUploadProgress: (e) => e.total && onProgress?.(e.loaded / e.total),
+      });
+      return response.data;
+    },
+  });
+}
+
 /** Uploads a site image (logo, favicon, hero photo); the returned URL is used once content is published. */
 export function useUploadSiteAsset() {
   return useMutation({

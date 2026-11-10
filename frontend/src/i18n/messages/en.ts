@@ -204,6 +204,14 @@ export const en = {
     secure: 'Your answers go only to the MittiMoney team.',
   },
 
+  footerDocs: {
+    updated: (when: string) => `Last updated ${when}`,
+    close: 'Close',
+    openTab: 'Open in a new tab',
+    download: 'Download',
+    end: 'End of document',
+  },
+
   dialog: { close: 'Close' },
 
   build: {

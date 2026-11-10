@@ -49,6 +49,7 @@ export function Bilingual({
   edited,
   onReset,
   formatting = true,
+  tall,
 }: {
   label: string;
   hint?: string;
@@ -64,6 +65,8 @@ export function Bilingual({
   onReset?: () => void;
   /** Bold, italic, gold and links — on by default. */
   formatting?: boolean;
+  /** Room for long text, such as a policy. */
+  tall?: boolean;
 }) {
   const error = errors[`${path}.en`] ?? errors[`${path}.hi`] ?? errors[path];
   const { groupProps, run } = useFormatting();
@@ -75,7 +78,7 @@ export function Bilingual({
       'aria-invalid': lang === 'en' && !!error,
       placeholder: lang === 'hi' ? value.en || 'Hindi' : undefined,
       onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }),
-      className: cn(controlClass, multiline ? 'min-h-24 py-3 leading-relaxed' : 'h-11', 'pl-12'),
+      className: cn(controlClass, multiline ? (tall ? 'min-h-72 py-3 leading-relaxed' : 'min-h-24 py-3 leading-relaxed') : 'h-11', 'pl-12'),
     };
     return (
       <div className="relative">
@@ -112,7 +115,7 @@ export function Bilingual({
         {field('en')}
         {field('hi')}
       </div>
-      {formatting && <FormatPreview values={value} multiline={multiline} />}
+      {formatting && !tall && <FormatPreview values={value} multiline={multiline} />}
     </FieldShell>
   );
 }

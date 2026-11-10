@@ -50,7 +50,8 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers
                         .contentTypeOptions(cto -> { })
-                        .frameOptions(frame -> frame.deny()))
+                        // Same-site only: footer PDFs open in a window on our own pages; pages themselves get DENY from nginx.
+                        .frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/public/**", "/api/auth/**", "/api/media/**").permitAll()

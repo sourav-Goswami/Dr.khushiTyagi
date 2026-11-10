@@ -6,6 +6,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import type { LocalizedText, SiteContent } from '@/types/api';
 import { ImageField } from './BrandEditor';
 import { CopyFields } from './CopyFields';
+import { FooterEditor } from './FooterEditor';
 import { Bilingual, ListEditor, Panel, PreviewLine, type SectionProps } from './parts';
 import { rich } from '@/lib/rich';
 
@@ -274,8 +275,9 @@ export function FooterSection({ draft, update, errors }: SectionProps) {
   ];
   return (
     <div className="space-y-5">
+      <FooterEditor draft={draft} update={update} errors={errors} />
       <div className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Footer" subtitle="The line under the logo at the bottom of every public page.">
+        <Panel title="Tagline" subtitle="The line under the logo at the bottom of every public page.">
           <Bilingual
             label="Tagline"
             multiline
@@ -301,14 +303,6 @@ export function FooterSection({ draft, update, errors }: SectionProps) {
           </div>
         </Panel>
       </div>
-      <CopyFields
-        section="footer"
-        title="Columns & links"
-        subtitle="Column titles, link names and the small print."
-        draft={draft}
-        update={update}
-        errors={errors}
-      />
     </div>
   );
 }

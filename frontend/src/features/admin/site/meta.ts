@@ -42,7 +42,7 @@ export const LANDING: Record<LayoutSectionId, LandingSectionMeta> = {
 export const FIXED = {
   nav: { label: 'Navigation', description: 'Header links and buttons.', icon: Navigation },
   hero: { label: 'Hero', description: 'The first screen.', icon: Sparkles },
-  footer: { label: 'Footer & social', description: 'Columns, links, social icons.', icon: PanelBottom },
+  footer: { label: 'Footer & social', description: 'Columns, legal links with text or PDFs, small print and social icons.', icon: PanelBottom },
   book: { label: 'Book', description: '', icon: BookOpen },
 };
 

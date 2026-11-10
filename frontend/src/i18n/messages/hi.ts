@@ -205,6 +205,14 @@ export const hi: Messages = {
     secure: 'आपके जवाब सिर्फ़ MittiMoney टीम तक जाते हैं।',
   },
 
+  footerDocs: {
+    updated: (when: string) => `अंतिम बदलाव ${when}`,
+    close: 'बंद करें',
+    openTab: 'नए टैब में खोलें',
+    download: 'डाउनलोड करें',
+    end: 'दस्तावेज़ समाप्त',
+  },
+
   dialog: { close: 'बंद करें' },
 
   build: {

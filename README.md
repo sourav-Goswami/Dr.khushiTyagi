@@ -291,6 +291,21 @@ mvn -DskipTests package
 Both halves share `.editorconfig` (2 spaces; 4 for Java, XML and SQL). Before changing anything that touches live
 data, take a `pg_dump` and rehearse on a local restore of it — real investors use the deployed app.
 
+## Footer
+
+Admin → Site content → Footer & social configures the whole footer, with a live preview of it on top: up to four
+link columns, whether the contact column shows (and its title), the small print at the bottom left (`{year}` and
+`{company}` are filled in), and any number of legal links at the bottom right. Each link, in a column or among the
+legal ones, either goes to a page of the site (offerings, a home-page section, a shared form…), opens a web link,
+email or phone number, shows text written in the console in a window over the page, opens an uploaded PDF in a
+viewer window, or is just a label. Links can be hidden, reordered and written in English and Hindi. An open window
+is in the address (`?doc=privacy`), so a policy can be linked to directly. Until the footer is first changed it is
+the built-in one; *Back to the built-in footer* returns to it.
+
+PDFs are checked by their bytes (10 MB at most), stored like other site files and served under
+`/api/media/site/<id>.pdf`; they are the only site files the site's own pages may frame (`frame-ancestors 'self'`).
+Phones get a card with an Open button instead of an embedded viewer.
+
 ## Forms
 
 Admin → Forms builds forms with any mix of questions: short and long answers, email, phone, number, date, one choice,

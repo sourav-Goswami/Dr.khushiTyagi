@@ -89,4 +89,18 @@ public class SiteContentService {
         auditService.record(admin, "SITE_ASSET_UPLOADED", "SiteContent", 1, name);
         return "/api/media/site/" + name;
     }
+
+    /** Stores an uploaded PDF (checked by its bytes) for a footer link and returns its URL. */
+    public String storeDocument(AuthenticatedUser admin, MultipartFile file) {
+        FileKind.DetectedType type = uploadValidator.validate(file, FileKind.DOCUMENT);
+        String name = UUID.randomUUID() + "." + type.extension();
+        try (InputStream in = file.getInputStream()) {
+            storageService.put("site/" + name, in, file.getSize(), type.contentType());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+        auditService.record(admin, "SITE_DOCUMENT_UPLOADED", "SiteContent", 1,
+                name + " (" + UploadValidator.safeFileName(file.getOriginalFilename()) + ")");
+        return "/api/media/site/" + name;
+    }
 }

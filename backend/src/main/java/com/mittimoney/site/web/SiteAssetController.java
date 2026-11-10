@@ -3,6 +3,7 @@ package com.mittimoney.site.web;
 import com.mittimoney.shared.security.AuthenticatedUser;
 import com.mittimoney.shared.storage.StorageService;
 import com.mittimoney.shared.storage.StoredFile;
+import com.mittimoney.shared.storage.UploadValidator;
 import com.mittimoney.site.application.SiteContentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
@@ -23,14 +24,14 @@ import java.time.Duration;
 import java.util.regex.Pattern;
 
 /**
- * Images for the public site (logos, favicon, hero photo). Admins upload them from the console; they are served
+ * Images for the public site (logos, favicon, hero photo) and PDFs for its footer links. Admins upload them from the console; they are served
  * publicly under random names, so responses are immutable and cached by browsers and the nginx edge.
  */
 @RestController
 @RequiredArgsConstructor
 public class SiteAssetController {
 
-    private static final Pattern FILE = Pattern.compile("^[0-9a-f-]{36}\\.(jpg|png|webp)$");
+    private static final Pattern FILE = Pattern.compile("^[0-9a-f-]{36}\\.(jpg|png|webp|pdf)$");
 
     private final SiteContentService service;
     private final StorageService storageService;
@@ -41,6 +42,13 @@ public class SiteAssetController {
         return new UploadedAsset(service.storeAsset(admin, file));
     }
 
+    /** A PDF for the footer (a policy, a disclosure). Like images, it's unused until content that points at it is published. */
+    @PostMapping(path = "/api/admin/site/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public UploadedDocument uploadDocument(@AuthenticationPrincipal AuthenticatedUser admin, @RequestParam("file") MultipartFile file) {
+        return new UploadedDocument(service.storeDocument(admin, file), UploadValidator.safeFileName(file.getOriginalFilename()), file.getSize());
+    }
+
     @GetMapping("/api/media/site/{fileName}")
     public ResponseEntity<InputStreamResource> asset(@PathVariable String fileName) {
         if (!FILE.matcher(fileName).matches()) {
@@ -49,11 +57,16 @@ public class SiteAssetController {
         StoredFile file = storageService.get("site/" + fileName);
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                // Shown in the browser's own viewer rather than downloaded.
+                .header("Content-Disposition", "inline")
                 .contentType(MediaType.parseMediaType(file.contentType()))
                 .contentLength(file.sizeBytes())
                 .body(new InputStreamResource(file.content()));
     }
 
     public record UploadedAsset(String url) {
+    }
+
+    public record UploadedDocument(String url, String name, long sizeBytes) {
     }
 }
