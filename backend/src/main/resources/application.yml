@@ -95,11 +95,6 @@ app:
   earnings:
     max-catch-up-days: ${EARNINGS_MAX_CATCH_UP_DAYS:730}
     min-withdrawal: ${MIN_WITHDRAWAL:500}
-  company:
-    bank-account-name: ${BANK_ACCOUNT_NAME:Mitti Money Escrow A/c}
-    bank-account-number: ${BANK_ACCOUNT_NUMBER:50200012345678}
-    bank-ifsc: ${BANK_IFSC:HDFC0000123}
-    bank-name: ${BANK_NAME:HDFC Bank, Golf Course Road}
 
 logging:
   level:

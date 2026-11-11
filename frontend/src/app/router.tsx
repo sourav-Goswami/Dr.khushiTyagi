@@ -119,6 +119,7 @@ export const router = createBrowserRouter([
               { path: 'audit', element: page(() => import('@/features/admin/AuditPage'), 'AuditPage') },
               { path: 'site', element: page(() => import('@/features/admin/site/SiteContentPage'), 'SiteContentPage') },
               { path: 'backups', element: page(() => import('@/features/admin/backups/BackupsPage'), 'BackupsPage') },
+              { path: 'receiving-account', element: page(() => import('@/features/admin/payments/ReceivingAccountPage'), 'ReceivingAccountPage') },
               { path: 'festivals', element: page(() => import('@/features/admin/festivals/FestivalsPage'), 'FestivalsPage') },
               { path: 'forms', element: page(() => import('@/features/admin/forms/FormsPage'), 'FormsPage') },
               { path: 'forms/:id', element: page(() => import('@/features/admin/forms/FormBuilderPage'), 'FormBuilderPage') },

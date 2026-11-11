@@ -15,6 +15,7 @@ export function BankDetails({ amount, reference }: { amount: number; reference: 
     [t.accountNumber, bank?.accountNumber],
     [t.ifsc, bank?.ifsc],
     [t.bank, bank?.bankName],
+    [t.branch, bank?.branch],
     [t.remarks, reference],
   ];
   return (

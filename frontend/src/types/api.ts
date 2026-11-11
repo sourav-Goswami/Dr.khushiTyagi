@@ -200,8 +200,23 @@ export interface SubscriptionResult {
   checkout?: GatewayCheckout;
 }
 
+/** The bank account investors transfer subscription money to (Admin → Receiving account). */
+export interface ReceivingAccount {
+  accountName: string;
+  accountNumber: string;
+  ifsc: string;
+  bankName: string;
+  branch: string;
+}
+
+export interface ReceivingAccountState {
+  account: ReceivingAccount;
+  updatedAt: string;
+  updatedBy?: string | null;
+}
+
 export interface PaymentOptions {
-  bankTransfer: { accountName: string; accountNumber: string; ifsc: string; bankName: string };
+  bankTransfer: ReceivingAccount;
   online: { enabled: boolean; maxAmount?: number };
 }
 

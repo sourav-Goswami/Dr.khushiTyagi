@@ -16,6 +16,8 @@ import type {
   BackupRun,
   BackupSettings,
   Page,
+  ReceivingAccount,
+  ReceivingAccountState,
   Role,
   SiteContent,
   User,
@@ -150,6 +152,27 @@ export function useSaveFestivals() {
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.admin.festivals, saved);
       queryClient.setQueryData(keys.festivals, saved);
+    },
+  });
+}
+
+// ---------------------------------------------------------------- receiving account
+
+export function useReceivingAccount() {
+  return useQuery({
+    queryKey: keys.admin.receivingAccount,
+    queryFn: async () => (await http.get<ReceivingAccountState>('/admin/payments/account')).data,
+  });
+}
+
+export function useSaveReceivingAccount() {
+  return useMutation({
+    mutationFn: async (input: { account: ReceivingAccount; confirmAccountNumber: string; basedOn: string }) =>
+      (await http.put<ReceivingAccountState>('/admin/payments/account', input)).data,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(keys.admin.receivingAccount, saved);
+      // Anyone on this device who opens a bank-transfer step next sees the new account.
+      queryClient.invalidateQueries({ queryKey: keys.paymentOptions });
     },
   });
 }

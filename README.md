@@ -167,8 +167,15 @@ admins edit at **Admin → Site content**, in English and Hindi side by side:
   them, is declared once in `site/copySchema.ts` — add a field there and it appears in the editor.
 * **Records** — contact details, hero, story timeline, FAQ, footer tagline and social links.
 
-Publishing takes effect immediately and is recorded in the audit trail; no release is needed. (Escrow bank details
-for transfers stay in server configuration, not in the admin panel.)
+Publishing takes effect immediately and is recorded in the audit trail; no release is needed.
+
+## Receiving account
+
+The bank account investors transfer subscription money to is kept in **Admin → Receiving account** (table
+`receiving_account`, one row). A change applies to every bank transfer from the moment it's saved, so the page asks for
+a new account number to be typed twice, checks the IFSC against the RBI directory (via Razorpay's public IFSC API,
+from the admin's browser), shows a before → after review that must be ticked, refuses a save made over someone else's
+newer change, and records the old and new account in the audit trail.
 
 ### Text formatting
 

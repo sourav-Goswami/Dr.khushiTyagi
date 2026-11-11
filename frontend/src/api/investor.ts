@@ -106,7 +106,7 @@ export function useMyInvestments() {
 }
 
 export function usePaymentOptions() {
-  return useQuery({ queryKey: keys.paymentOptions, queryFn: async () => (await http.get<PaymentOptions>('/payments/options')).data, staleTime: Infinity });
+  return useQuery({ queryKey: keys.paymentOptions, queryFn: async () => (await http.get<PaymentOptions>('/payments/options')).data, staleTime: 60_000 });
 }
 
 export function useSubscribe() {

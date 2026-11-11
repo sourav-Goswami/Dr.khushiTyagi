@@ -49,6 +49,7 @@ export const keys = {
     audit: (page: number) => ['admin', 'audit', page] as const,
     backups: ['admin', 'backups'] as const,
     festivals: ['admin', 'festivals'] as const,
+    receivingAccount: ['admin', 'receiving-account'] as const,
     forms: ['admin', 'forms'] as const,
     form: (id: string) => ['admin', 'forms', id] as const,
     formResponses: (id: string) => ['admin', 'forms', id, 'responses'] as const,
