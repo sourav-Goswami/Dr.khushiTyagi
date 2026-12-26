@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Khushi Tyagi 💙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Raleway:wght@200;300;400&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="galaxy"></canvas>
+<div id="particles"></div>
+
+<!-- FUNNY POPUP -->
+<div class="funny-popup" id="funnyPopup">
+  <div class="funny-inner">
+    <span class="funny-close" onclick="closeFunny()">✕</span>
+    <div class="funny-emoji" id="funnyEmoji">😂</div>
+    <p class="funny-text" id="funnyText"></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 1 — ARE YOU READY?
+═══════════════════════════════ -->
+<section class="page active" id="page-1">
+  <div class="ready-wrap">
+    <div class="ready-warning">⚠️ Warning</div>
+    <p class="ready-warn-text">Yeh website side effects mein butterflies in stomach, unexplained smiling aur sudden emotional outbursts cause kar sakti hai. 😂💙</p>
+    <h1 class="ready-title">Are You Ready,<br/><span>Doctor Sahiba?</span></h1>
+    <p class="ready-sub">🩺 No medical knowledge required.<br/>Just an open heart will do.</p>
+    <div class="ready-btns">
+      <button class="ready-yes" onclick="goTo(2)">Haan, Bilkul Ready Hoon 💙</button>
+      <button class="ready-no" onclick="noClick()">Abhi Nahi...</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 2 — PHOTO + SKETCH REVEAL
+═══════════════════════════════ -->
+<section class="page" id="page-2">
+  <div class="sketch-wrap">
+    <div class="sketch-container" id="sketchContainer">
+      <!-- Sketch SVG overlay -->
+      <svg class="sketch-svg" id="sketchSvg" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- Face outline -->
+        <ellipse class="sk-line" cx="200" cy="200" rx="120" ry="145" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <!-- Hair top -->
+        <path class="sk-line" d="M 90 160 Q 120 60 200 70 Q 280 60 310 160" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <!-- Hair sides -->
+        <path class="sk-line" d="M 90 160 Q 75 220 85 280" fill="none" stroke="#90caf9" stroke-width="1.2"/>
+        <path class="sk-line" d="M 310 160 Q 325 220 315 280" fill="none" stroke="#90caf9" stroke-width="1.2"/>
+        <!-- Eyes -->
+        <ellipse class="sk-line" cx="160" cy="195" rx="22" ry="12" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <ellipse class="sk-line" cx="240" cy="195" rx="22" ry="12" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <!-- Pupils -->
+        <circle class="sk-line" cx="160" cy="197" r="7" fill="none" stroke="#5ba4f5" stroke-width="1.5"/>
+        <circle class="sk-line" cx="240" cy="197" r="7" fill="none" stroke="#5ba4f5" stroke-width="1.5"/>
+        <!-- Eyebrows -->
+        <path class="sk-line" d="M 138 178 Q 160 170 182 178" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <path class="sk-line" d="M 218 178 Q 240 170 262 178" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+        <!-- Nose -->
+        <path class="sk-line" d="M 200 205 Q 190 230 195 240 Q 200 245 205 240 Q 210 230 200 205" fill="none" stroke="#90caf9" stroke-width="1.2"/>
+        <!-- Smile -->
+        <path class="sk-line" d="M 170 265 Q 200 285 230 265" fill="none" stroke="#90caf9" stroke-width="1.8"/>
+        <!-- Stethoscope hint -->
+        <path class="sk-line" d="M 155 345 Q 150 380 170 390 Q 200 400 230 390 Q 250 380 245 345" fill="none" stroke="#8b6be8" stroke-width="1.5"/>
+        <circle class="sk-line" cx="200" cy="405" r="12" fill="none" stroke="#8b6be8" stroke-width="1.5"/>
+        <!-- Sparkles -->
+        <text class="sk-line" x="60" y="140" font-size="20" fill="#90caf9" opacity="0.6">✨</text>
+        <text class="sk-line" x="320" y="140" font-size="20" fill="#90caf9" opacity="0.6">✨</text>
+        <text class="sk-line" x="80" y="320" font-size="16" fill="#8b6be8" opacity="0.5">🪻</text>
+        <text class="sk-line" x="300" y="320" font-size="16" fill="#8b6be8" opacity="0.5">🪻</text>
+      </svg>
+      <!-- Actual photo (reveals after sketch) -->
+      <img class="sketch-photo" id="sketchPhoto" src="photos/khushi1.jpg" alt="Khushi" />
+      <!-- Glow ring -->
+      <div class="photo-ring"></div>
+    </div>
+    <div class="sketch-text" id="sketchText">
+      <p class="sketch-name">Dr. Khushi Tyagi</p>
+      <p class="sketch-quote">"Stethoscope toh duniya ki sunti ho,<br/>meri dhadkan bhi suno kabhi..." 💙</p>
+    </div>
+    <button class="next-btn" id="sketchBtn" onclick="goTo(3)" style="opacity:0;pointer-events:none;">
+      <span>Aage Chalo</span><i class="arrow">→</i>
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 3 — FUNNY WARNING + WELCOME
+═══════════════════════════════ -->
+<section class="page" id="page-3">
+  <div class="card-page">
+    <div class="card-num">01</div>
+    <div class="funny-banner">😂 Ek Zaroori Notice 😂</div>
+    <h2 class="card-heading">Welcome to Your Little Blue World</h2>
+    <div class="card-body">
+      <p>Hey Khushi ❤️</p>
+      <p>Pata hai aaj maine tumhare liye kuch banaya hai — kuch aisa jo shayad duniya ki nazron mein bahut bada na ho, lekin mere liye ismein meri bahut saari feelings chhupi hui hain. 🥹</p>
+      <p>Tum apni life mein kitni busy rehti ho — kabhi studies, kabhi hospital, kabhi duties. Isliye aaj kuch der ke liye sab kuch bhool jao.</p>
+      <p class="card-highlight">"Aaj Na koi duty, na koi tension — bas tumhari baatein, tumhare dreams aur woh saari chhoti chhoti cheezein jo tumhe <em>Khushi</em> banati hain." 💙</p>
+      <p>Maine suna hai tumhe blue colour pasand hai, toh socha kyun na tumhare liye ek chhoti si duniya hi blue bana doon. 🌊</p>
+      <p class="funny-inline">P.S. — Itni saari tareef padhkar agar tumhare cheeks pink ho jayein toh main responsible nahi hoon. 😂😘</p>
+    </div>
+    <button class="next-btn" onclick="goTo(4)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 4 — SHAYARI 1 (AANKHEIN)
+═══════════════════════════════ -->
+<section class="page" id="page-4">
+  <div class="shayari-page">
+    <div class="shayari-num">01</div>
+    <div class="shayari-icon-wrap">
+      <div class="eye-glow"></div>
+      <div class="eye-glow"></div>
+    </div>
+    <p class="shayari-label">— Shayari —</p>
+    <h2 class="shayari-heading">Teri Aankhen</h2>
+    <div class="shayari-lines">
+      <p class="sl">Teri aankhon mein kho jaata hoon,</p>
+      <p class="sl">raasta bhool jaata hoon main —</p>
+      <p class="sl">Samundar sa gehra hai woh rang,</p>
+      <p class="sl">doobne ka dil karta hai.</p>
+      <p class="sl highlight">Bas teri ek nazar kaafi hai,</p>
+      <p class="sl highlight">dil badalne ko. 💙</p>
+    </div>
+    <div class="shayari-divider">
+      <span></span><span class="sd-orchid">🪻</span><span></span>
+    </div>
+    <div class="card-body" style="text-align:left; margin-bottom:28px;">
+      <p>Khushi, aaj tumhari thodi tareef karne ka mann hai — please beech mein rokna mat. 😂❤️</p>
+      <p>Tumhari aankhon mein kuch aisa hai jise main aaj tak words mein explain nahi kar paaya. Kabhi unmein dekhta hoon toh lagta hai jaise koi apni hi chhoti si duniya ho.</p>
+      <p class="card-highlight">"Kabhi kabhi mann karta hai tumhe ek mirror dikhaun jisme tum khud ko meri nazron se dekh sako — shayad tab samajh aaye ki koi tumhari ek smile ke liye itna pagal kyun ho sakta hai." 😘</p>
+    </div>
+    <button class="next-btn" onclick="goTo(5)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 5 — FUNNY PAGE 1
+═══════════════════════════════ -->
+<section class="page" id="page-5">
+  <div class="card-page funny-page">
+    <div class="funny-big-emoji">😂</div>
+    <h2 class="card-heading" style="color:var(--orchid2);">Thodi Hassi Bhi Zaroori Hai</h2>
+    <div class="funny-cards">
+      <div class="funny-card">
+        <span>🩺</span>
+        <p>"Doctor ho toh kya — dil ka dard toh diagnose nahi hota tumse bhi." 😂</p>
+      </div>
+      <div class="funny-card">
+        <span>😴</span>
+        <p>"34 ghante duty karne wali ladki mujhe reply karne mein ghante lagaati hai." 🤣</p>
+      </div>
+      <div class="funny-card">
+        <span>💙</span>
+        <p>"Maine socha tha doctor ko impress karna easy hoga — prescription likh denge. Lekin yeh toh khud ek puzzle hai." 😭</p>
+      </div>
+      <div class="funny-card">
+        <span>🤔</span>
+        <p>"Khushi naam hai, khushi deti bhi hain — but kabhi kabhi takleef bhi. Classic doctor behavior." 😂❤️</p>
+      </div>
+    </div>
+    <p class="funny-footer">Okay okay serious ho jaata hoon... thodi der ke liye. 😄💙</p>
+    <button class="next-btn" onclick="goTo(6)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 6 — THE DAY WE MET
+═══════════════════════════════ -->
+<section class="page" id="page-6">
+  <div class="card-page story-page">
+    <div class="card-num">02</div>
+    <div class="story-icon">🎂</div>
+    <h2 class="card-heading">The day destiny brought us together</h2>
+    <p class="story-tagline">"Some coincidences become the most beautiful stories of our lives 💙"</p>
+    <div class="card-body">
+      <p>Khushi, kabhi kabhi sochta hoon — agar us din main gym se seedha ghar chala gaya hota? Agar apne dost ke birthday par aaya hi nahi hota?</p>
+      <p>Toh shayad meri life ki itni khoobsurat story shuru hi nahi hoti. 🥹</p>
+      <p>Hum sab crossing par khade the. Tabhi ek ladki humare paas aayi — aur pata nahi kyun meri nazrein us par jaakar ruk gayi. Woh ladki thi <strong>Khushi Tyagi.</strong> ❤️</p>
+      <p>Phir aaya Pragati Parikshan ka woh form — maine kaha main send kar dunga, number mil gaya. Phir messages hue, baatein hui — aur dheere dheere ek random si mulaqat meri life ka itna special hissa ban gayi.</p>
+      <p class="card-highlight">"Jis din main aana hi nahi chahta tha, aaj usi din ko yaad karke itni smile aa jaati hai." 😂❤️</p>
+      <p class="funny-inline">P.S. — Gym skip karna kabhi kabhi life changing hota hai. 😂</p>
+    </div>
+    <button class="next-btn" onclick="goTo(7)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 7 — SHAYARI 2 (HONA)
+═══════════════════════════════ -->
+<section class="page" id="page-7">
+  <div class="shayari-page">
+    <div class="shayari-num">02</div>
+    <div class="orbit-system-wrap">
+      <div class="orbit-system">
+        <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+        <div class="orbit orbit-2"><div class="orbit-dot d2"></div></div>
+        <div class="orbit orbit-3"><div class="orbit-dot d3"></div></div>
+        <div class="center-star">💙</div>
+      </div>
+    </div>
+    <p class="shayari-label">— Shayari —</p>
+    <h2 class="shayari-heading">Tera Hona</h2>
+    <div class="shayari-lines">
+      <p class="sl">Andheri subah mein roshni sa,</p>
+      <p class="sl">tera aana lagta hai —</p>
+      <p class="sl">Bina kisi wajah ke dil ko,</p>
+      <p class="sl">sukoon sa milta hai.</p>
+      <p class="sl highlight">Tu hai toh sab kuch theek lagta hai,</p>
+      <p class="sl highlight">teri ek muskaan se. 💙</p>
+    </div>
+    <div class="shayari-divider">
+      <span></span><span class="sd-orchid">🪻</span><span></span>
+    </div>
+    <div class="card-body" style="text-align:left; margin-bottom:28px;">
+      <p>Khushi, tere hone se mere din ka rang badal jaata hai — jaise koi andheri subah mein achanak dhoop aa jaye. 🌅</p>
+      <p class="card-highlight">"Pehle bhi sab theek tha — par Khushi ke aane ke baad pata chala ki 'theek' aur 'khubsurat' mein kya farq hota hai." ❤️</p>
+    </div>
+    <button class="next-btn" onclick="goTo(8)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 8 — DOCTOR PAGE
+═══════════════════════════════ -->
+<section class="page" id="page-8">
+  <div class="card-page">
+    <div class="card-num">03</div>
+    <div class="doctor-visual-wrap">
+      <div class="heartbeat-line">
+        <svg viewBox="0 0 400 80" xmlns="http://www.w3.org/2000/svg">
+          <polyline class="ecg-line" points="0,40 50,40 65,40 75,8 85,72 95,40 115,40 145,40 155,16 165,64 175,40 200,40 400,40"/>
+        </svg>
+      </div>
+      <span class="steth-emoji">🩺</span>
+    </div>
+    <h2 class="card-heading">The girl behind the white coat</h2>
+    <div class="card-body">
+      <p>Doctor Khushi Tyagi 🩺❤️</p>
+      <p>Duniya ko tumhara white coat dikhta hoga — lekin mujhe us white coat ke peeche ki woh ladki bhi dikhti hai jisne itna kuch saha hai.</p>
+      <p>Kitni padhai, kitni mehnat, kitni sleepless nights — aur physical takleefon ke bawajood bhi tum 34-34 ghante ki duties karti thi.</p>
+      <p class="funny-inline">Honestly? 34 ghante? Main toh 8 ghante ke baad hi "bahut thak gaya" bol deta hoon. Tumpe respect hai yaar. 😂🫡</p>
+      <p>Khushi, tumhe har waqt strong rehne ki zaroorat nahi hai. <strong>Tum bhi thak sakti ho. Tumhe bhi care chahiye.</strong> 🥹</p>
+      <p class="card-highlight"><em>"The world sees a doctor in you, but I see the brave girl who fought so many battles to become one."</em></p>
+      <p class="card-quote">I'm so proud of you, Doctor Sahiba. 🥹💙</p>
+    </div>
+    <button class="next-btn" onclick="goTo(9)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 9 — SHAYARI 3 (BLUE ORCHID)
+═══════════════════════════════ -->
+<section class="page" id="page-9">
+  <div class="shayari-page orchid-shayari">
+    <div class="shayari-num">03</div>
+    <div class="orchid-scene-sm">
+      <div class="orchid-glow-sm"></div>
+      <span class="orchid-em">🪻</span>
+    </div>
+    <p class="shayari-label">— Shayari —</p>
+    <h2 class="shayari-heading">Blue Orchid</h2>
+    <div class="shayari-lines">
+      <p class="sl">Rare hoti hai Blue Orchid,</p>
+      <p class="sl">har jagah nahi milti —</p>
+      <p class="sl">Exactly like you, Khushi,</p>
+      <p class="sl">ek hi hoti hai duniya mein.</p>
+      <p class="sl highlight">Common nahi hai tu,</p>
+      <p class="sl highlight">extraordinary hai. 🪻💙</p>
+    </div>
+    <div class="shayari-divider">
+      <span></span><span class="sd-orchid">🪻</span><span></span>
+    </div>
+    <div class="card-body" style="text-align:left; margin-bottom:28px;">
+      <p>Jaise Blue Orchid — rare hai, beautiful hai, duniya mein kahin kahin milti hai. Exactly like you, Khushi.</p>
+      <p class="funny-inline">Aur main woh lucky banda hoon jise yeh rare flower mili. Lottery lag gayi mujhe. 😂💙</p>
+    </div>
+    <button class="next-btn" onclick="goTo(10)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 10 — THINGS I ADORE
+═══════════════════════════════ -->
+<section class="page" id="page-10">
+  <div class="card-page adore-page">
+    <div class="card-num">04</div>
+    <h2 class="card-heading">Things I secretly adore about you</h2>
+    <p class="adore-sub">Khushi, kuch cheezein hain jo shayad tumhe khud bhi nahi pata ki mujhe kitni pasand hain. 😂❤️</p>
+    <div class="adore-grid">
+      <div class="adore-item"><span class="adore-icon">👀</span><div><strong>Your eyes</strong><p>Jinke baare mein main jitna likhun utna kam hai.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">😊</span><div><strong>Your smile</strong><p>Jise dekhkar mera mood bina kisi reason ke achha ho jaata hai.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">🎀</span><div><strong>Your little expressions</strong><p>Jab tum gussa hoti ho, nakhre karti ho ya cute si baatein karti ho.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">🩺</span><div><strong>Your dedication</strong><p>Apne kaam aur dreams ke liye tumhara serious rehna.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">🫶</span><div><strong>Your caring side</strong><p>Jab tum kisi ki care karti ho toh woh baat bahut special lagti hai.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">😂</span><div><strong>Your childish side</strong><p>Kyunki har waqt mature rehna zaroori nahi hota.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">🥹</span><div><strong>Your emotional side</strong><p>Jab tum apne dil ki baatein share karti ho.</p></div></div>
+      <div class="adore-item"><span class="adore-icon">🌷</span><div><strong>Your simplicity</strong><p>Kabhi kabhi tumhari simple si baatein kitni special lagti hain.</p></div></div>
+    </div>
+    <p class="adore-closing"><em>"I think my favourite thing about you is that there is always something new to fall in love with." 💙</em></p>
+    <button class="next-btn" onclick="goTo(11)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 11 — FUNNY PAGE 2
+═══════════════════════════════ -->
+<section class="page" id="page-11">
+  <div class="card-page funny-page">
+    <div class="funny-big-emoji">🤣</div>
+    <h2 class="card-heading" style="color:var(--orchid2);">Seedha Dil Se... 😂</h2>
+    <div class="funny-cards">
+      <div class="funny-card">
+        <span>😤</span>
+        <p>"Tumhara gussa bhi itna cute kyun hota hai? Yeh toh unfair hai." 😂</p>
+      </div>
+      <div class="funny-card">
+        <span>📱</span>
+        <p>"Tum online hoti ho, main message karta hoon — tum 'seen' karti ho aur chali jaati ho. Yeh kaunsa medical procedure hai?" 😭</p>
+      </div>
+      <div class="funny-card">
+        <span>🩺</span>
+        <p>"Doctor sahiba, mera diagnosis hai — tumse bahut zyada pyaar ho gaya hai. Treatment kya hai?" 😂💙</p>
+      </div>
+      <div class="funny-card">
+        <span>😴</span>
+        <p>"Tum itni mehnat karti ho ki kabhi kabhi lagta hai — yeh ladki superhero hai, doctor sirf disguise hai." 🦸‍♀️</p>
+      </div>
+    </div>
+    <p class="funny-footer">Okay ab wapas serious mode on... 🥹💙</p>
+    <button class="next-btn" onclick="goTo(12)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 12 — DREAMS TOGETHER
+═══════════════════════════════ -->
+<section class="page" id="page-12">
+  <div class="card-page dream-page">
+    <div class="card-num">05</div>
+    <div class="dream-icon">🌅</div>
+    <h2 class="card-heading">The life I dream of with you</h2>
+    <p class="adore-sub">Har beautiful picture mein tum zaroor hogi. ❤️</p>
+    <div class="dream-grid">
+      <div class="dream-item"><span class="dream-ic">🌅</span><strong>Our mornings</strong><p>Kabhi tumhare baal theek karna, kabhi chai banana — good morning meri favourite girl. 🥹</p></div>
+      <div class="dream-item"><span class="dream-ic">☕</span><strong>Our little routines</strong><p>Tumhari favourite coffee, meri random baatein, saath mein breakfast.</p></div>
+      <div class="dream-item"><span class="dream-ic">✈️</span><strong>Our travels</strong><p>Mountains, beaches, long drives — tumhari list banakar ek ek jagah visit karna chahta hoon. 🌍</p></div>
+      <div class="dream-item"><span class="dream-ic">🌧️</span><strong>Our ordinary days</strong><p>Baarish mein chai, tumhare nakhre uthana, bina reason ke saath hansna. 😂</p></div>
+      <div class="dream-item"><span class="dream-ic">🏡</span><strong>Our little home</strong><p>Jahan tum apni saari tension bhool sako — har kone mein humari memories hon.</p></div>
+      <div class="dream-item"><span class="dream-ic">👴👵</span><strong>Our lifetime</strong><p>Jab hum dono budhe ho jaayein tab bhi tumhara haath pakadna chahta hoon. 🥹</p></div>
+    </div>
+    <p class="adore-closing"><em>"I don't want a perfect life — I want a beautiful real life with you, Khushi." 💙</em></p>
+    <button class="next-btn" onclick="goTo(13)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 13 — SHAYARI 4 (PROMISES)
+═══════════════════════════════ -->
+<section class="page" id="page-13">
+  <div class="shayari-page">
+    <div class="shayari-num">04</div>
+    <div class="promise-icon-big">🤝</div>
+    <p class="shayari-label">— Shayari —</p>
+    <h2 class="shayari-heading">Waada</h2>
+    <div class="shayari-lines">
+      <p class="sl">Haath boodhe ho jaayenge kabhi,</p>
+      <p class="sl">kadam dheere ho jaayenge —</p>
+      <p class="sl">Par har janam mein yeh dil,</p>
+      <p class="sl">tujhe hi chunega.</p>
+      <p class="sl highlight">Yeh waada nahi, yeh faisla hai —</p>
+      <p class="sl highlight">teri taraf ka. 💙</p>
+    </div>
+    <div class="shayari-divider">
+      <span></span><span class="sd-orchid">🤝</span><span></span>
+    </div>
+    <div class="promise-list" style="margin-bottom:28px;">
+      <div class="promise-item"><span>🫶</span><p>Tumhari feelings ko kabhi chhota nahi samjhunga.</p></div>
+      <div class="promise-item"><span>⏳</span><p>Kitna bhi busy kyun na rahun, tumhare liye waqt zaroor nikalunga.</p></div>
+      <div class="promise-item"><span>🥹</span><p>Jab tum sad hogi toh tumhare saath rahunga.</p></div>
+      <div class="promise-item"><span>😘</span><p>Normal se normal din par bhi tumhe special feel karwaunga.</p></div>
+      <div class="promise-item"><span>🔐</span><p>Humare rishte mein hamesha loyal aur honest rahunga.</p></div>
+    </div>
+    <button class="next-btn" onclick="goTo(14)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 14 — I'M SORRY
+═══════════════════════════════ -->
+<section class="page" id="page-14">
+  <div class="card-page sorry-page">
+    <div class="card-num">06</div>
+    <div class="sorry-icon">🥺</div>
+    <h2 class="card-heading">I'm sorry, Khushi</h2>
+    <div class="card-body">
+      <p>Khushi, aaj main tumse kuch aisi baatein kehna chahta hoon jo shayad mujhe bahut pehle keh deni chahiye thi. ❤️</p>
+      <p>Mujhe pata hai ki past mein mujhse bahut si galtiyan hui hain. Kai baar main tumhe samajh nahi paaya. Kai baar tumhari feelings ko utni importance nahi de paaya.</p>
+      <p class="card-highlight"><strong>Khushi, I'm genuinely sorry. 🥺</strong></p>
+      <p>Main apna past change nahi kar sakta. Lekin main apna future zaroor change kar sakta hoon.</p>
+      <p>Tumhe gussa aaye toh tum gussa kar sakti ho. Tumhe rona aaye toh tum ro sakti ho. Main tumhara judge nahi banna chahta — main tumhara woh insaan banna chahta hoon jiske saamne tum bina kisi hesitation ke apna dil rakh sako.</p>
+      <p class="card-quote"><em>"I'm sorry for the times I made you feel less loved than you deserved. And I hope my actions make you feel more loved than my words ever could."</em> 💙</p>
+    </div>
+    <button class="next-btn" onclick="goTo(15)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 15 — BRIDGE TO FORM
+═══════════════════════════════ -->
+<section class="page" id="page-15">
+  <div class="bridge-page">
+    <div class="bridge-bg-text">YOU</div>
+    <div class="bridge-content">
+      <div class="bridge-icon">💌</div>
+      <h2 class="bridge-title">Ab Tumhari Baari</h2>
+      <p class="bridge-sub">
+        Okay Doctor Sahiba 😂❤️<br/><br/>
+        Ab tak main tumhe apne dil ki saari baatein batata aa raha tha.<br/>
+        Ab meri baari khatam — aur <em>tumhari baari shuru.</em><br/><br/>
+        Koi medical exam nahi, koi right-wrong answer nahi —<br/>
+        bas mujhe tumhare baare mein sab kuch jaanna hai. 🥹<br/><br/>
+        <strong>Please questions skip mat karna. 💙</strong>
+      </p>
+      <button class="cta-btn big" onclick="goTo(16)">
+        <span class="cta-text">Let's Go, Doctor Sahiba 💙</span>
+        <span class="cta-ripple"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 16 — THE FORM
+═══════════════════════════════ -->
+<section class="page" id="page-16">
+  <div class="form-wrapper">
+    <div class="form-header">
+      <div class="form-orchid">🪻</div>
+      <h2 class="form-title">Sirf Tumhare Liye</h2>
+      <p class="form-sub">Koi judgment nahi — bas sach sach batao 💙</p>
+    </div>
+    <form id="love-form" action="https://formspree.io/f/xgakjbla" method="POST">
+      <input type="hidden" name="_subject" value="💙 Dr. Khushi Tyagi ka jawab aa gaya!" />
+
+      <div class="form-section-label">🌸 The basics of my favourite girl</div>
+      <div class="fgroup"><label>Tumhe pyaar se kya bulaya jaana pasand hai? 🌸</label><input type="text" name="nickname" placeholder="Favourite nickname..." required /></div>
+      <div class="fgroup"><label>Tum apne aap ko 3 words mein describe karo?</label><input type="text" name="3words" placeholder="Seedha dil se..." required /></div>
+      <div class="fgroup"><label>Tumhari sabse cute habit? 😊</label><input type="text" name="cute_habit" placeholder="Jo khud nahi notice karti..." /></div>
+      <div class="fgroup"><label>Tumhe apne andar sabse zyada kis baat par proud feel hota hai?</label><textarea name="proud_of" rows="2" placeholder="Genuinely batao..."></textarea></div>
+
+      <div class="form-section-label">💙 Your favourites</div>
+      <div class="fgroup"><label>Blue mein kaunsa shade sabse zyada pasand hai? 💙</label><input type="text" name="blue_shade" placeholder="Royal blue? Sky blue? Navy?" /></div>
+      <div class="fgroup"><label>Favourite food? 🍽️</label><input type="text" name="fav_food" placeholder="Jab bhookh lage toh..." required /></div>
+      <div class="fgroup"><label>Favourite dessert? 🍮</label><input type="text" name="dessert" placeholder="Meetha kya pasand hai..." /></div>
+      <div class="fgroup"><label>Chai ya coffee? ☕</label><input type="text" name="chai_coffee" placeholder="Aur kaise — strong, sweet...?" /></div>
+      <div class="fgroup"><label>Agar lifetime ek hi dish khaani pade toh kya choose karogi?</label><input type="text" name="lifetime_dish" placeholder="Sochke batao..." required /></div>
+
+      <div class="form-section-label">🎶 Music & movies</div>
+      <div class="fgroup"><label>Tumhara favourite song? 🎵</label><input type="text" name="fav_song" placeholder="Jo baar baar sunti ho..." required /></div>
+      <div class="fgroup"><label>Favourite romantic song?</label><input type="text" name="romantic_song" placeholder="Dil ki baat..." /></div>
+      <div class="fgroup"><label>Koi aisa song jo sunte hi kisi ki yaad aa jaati ho?</label><input type="text" name="memory_song" placeholder="Honestly..." /></div>
+      <div class="fgroup"><label>Favourite movie? 🎬</label><input type="text" name="fav_movie" placeholder="Jo kabhi bhoolti nahi..." required /></div>
+      <div class="fgroup"><label>Favourite dialogue ya quote?</label><textarea name="fav_dialogue" rows="2" placeholder="Jo dil mein ghus gaya ho..."></textarea></div>
+
+      <div class="form-section-label">🌍 Your dream world</div>
+      <div class="fgroup"><label>Tumhara dream destination? ✈️</label><input type="text" name="dream_destination" placeholder="Duniya mein kahin bhi..." required /></div>
+      <div class="fgroup"><label>Mountains ya beaches? 🏔️🏖️</label><input type="text" name="mountain_beach" placeholder="Dono bolna allowed hai..." /></div>
+      <div class="fgroup"><label>Agar unlimited budget mile toh sabse pehle kahan jaogi?</label><input type="text" name="unlimited_travel" placeholder="Pehla naam jo aaye..." required /></div>
+      <div class="fgroup"><label>Dream home kaisa hoga? 🏡</label><textarea name="dream_home" rows="2" placeholder="Describe karo thoda..."></textarea></div>
+
+      <div class="form-section-label">🩺 Doctor Khushi</div>
+      <div class="fgroup"><label>Doctor banne ki inspiration kaun tha? 🩺</label><input type="text" name="doctor_inspiration" placeholder="Kisne inspire kiya..." required /></div>
+      <div class="fgroup"><label>Apni journey ka sabse difficult phase?</label><textarea name="tough_phase" rows="2" placeholder="Seedha dil se..."></textarea></div>
+      <div class="fgroup"><label>Tum apne future career mein kya achieve karna chahti ho?</label><textarea name="career_goal" rows="2" placeholder="Bada sapna batao..." required></textarea></div>
+
+      <div class="form-section-label">❤️ Your heart</div>
+      <div class="fgroup"><label>Tumhe sabse zyada khushi kis cheez se milti hai? 😊</label><input type="text" name="max_happiness" placeholder="Pehla jo mann mein aaye..." required /></div>
+      <div class="fgroup"><label>Jab sad hoti ho toh kya karna pasand karti ho?</label><input type="text" name="when_sad" placeholder="Comfort kya deta hai..." /></div>
+      <div class="fgroup"><label>Jab gussa ho toh space chahiye ya koi manaye?</label><input type="text" name="when_angry" placeholder="Honestly batao..." /></div>
+      <div class="fgroup"><label>Tumhari sabse badi insecurity? 🥹</label><textarea name="insecurity" rows="2" placeholder="Safe hai yahan..."></textarea></div>
+
+      <div class="form-section-label">💌 Love & us</div>
+      <div class="fgroup"><label>Perfect date kaisi honi chahiye? 🌙</label><textarea name="perfect_date" rows="3" placeholder="Detail mein batao..." required></textarea></div>
+      <div class="fgroup"><label>Relationship mein sabse important cheez kya hai?</label><input type="text" name="rel_important" placeholder="Pehla jo dil mein aaye..." required /></div>
+      <div class="fgroup"><label>Jab hum pehli baar mile the toh tumne mere baare mein kya socha? 😄</label><textarea name="first_impression" rows="2" placeholder="Sachhi wali baat..."></textarea></div>
+      <div class="fgroup"><label>Meri kaunsi baat tumhe sabse zyada cute lagti hai?</label><input type="text" name="my_cute" placeholder="Honestly..." /></div>
+      <div class="fgroup"><label>Meri sabse irritating habit? 😂</label><input type="text" name="my_irritating" placeholder="Freely bolo..." /></div>
+      <div class="fgroup"><label>Mere saath tumhari favourite memory? 🥹</label><textarea name="fav_memory" rows="2" placeholder="Jo kabhi bhoolti nahi..."></textarea></div>
+      <div class="fgroup"><label>Kya koi baat hai jo mujhse kehna chahti ho lekin kabhi keh nahi paayi? 💬</label><textarea name="unsaid" rows="3" placeholder="Aaj keh do... yahan safe hai 💙"></textarea></div>
+      <div class="fgroup"><label>Ek promise jo tum mujhse chahti ho? 🤝</label><textarea name="promise_from_me" rows="2" placeholder="Ek genuine request..."></textarea></div>
+
+      <div class="form-section-label">🌷 Last one</div>
+      <div class="fgroup"><label>Kya tum khush ho? Sach sach batana. ❤️</label><textarea name="are_you_happy" rows="3" placeholder="Bas sach..." required></textarea></div>
+      <div class="fgroup"><label>Koi bhi baat jo aaj kehna chahti ho 💬</label><textarea name="anything" rows="3" placeholder="Jo bhi mann mein aaye..."></textarea></div>
+
+      <button type="submit" class="submit-btn"><span>Bhej Do 💙</span></button>
+    </form>
+    <div id="success-msg" style="display:none;">
+      <div class="success-box">
+        <div class="success-hearts"><span class="sh sh1">💙</span><span class="sh sh2">🪻</span><span class="sh sh3">💙</span></div>
+        <h2>Shukriya, Khushi... 🥹</h2>
+        <p>Tumhara jawab mere paas aa gaya.<br/>Ab main thoda aur jaanta hun tumhe. 🌸<br/><br/><em>Thank you for being you. 💙</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 17 — FINAL
+═══════════════════════════════ -->
+<section class="page" id="page-17">
+  <div class="final-page">
+    <div class="final-bg-text">KHUSHI</div>
+    <div class="final-content">
+      <div class="final-icon">🥹</div>
+      <h2 class="final-title">Just one thing before you go</h2>
+      <div class="final-body">
+        <p>Agar tum yahan tak aa gayi ho toh ek baat kehna chahta hoon.</p>
+        <p>Maine yeh website tumhe impress karne ke liye hi nahi banayi. Maine yeh isliye banayi kyunki kabhi kabhi dil mein itni saari baatein hoti hain ki samajh nahi aata shuru kahan se karun.</p>
+        <p>Tum meri life ka ek bahut special hissa ho, Khushi.</p>
+        <p class="final-highlight">Aur haan, Doctor Sahiba — itni saari tareef padhkar agar tumhare cheeks thode pink ho gaye hon toh mujhe pata hai mera mission successful ho gaya. 😂😘</p>
+        <div class="final-divider"><span class="div-line"></span><span>🪻</span><span class="div-line"></span></div>
+        <p class="final-quote"><em>"One girl, one beautiful coincidence, a thousand feelings and a lifetime of dreams."</em></p>
+        <p class="final-quote"><em>That's my little story with you, Khushi. ❤️</em></p>
+        <p class="final-made">Made with lots of love, just for you 💙 🥹 🌷 🫶</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
