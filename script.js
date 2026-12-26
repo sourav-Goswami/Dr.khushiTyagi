@@ -190,6 +190,11 @@ function goTo(num) {
 
     // Sketch animation on page 2
     if (num === 2) setTimeout(runSketchAnimation, 600);
+    // After sketch show moon page
+    if (num === 2) {
+      const sketchBtn = document.getElementById('sketchBtn');
+      if (sketchBtn) sketchBtn.onclick = () => goTo('2b');
+    }
 
     // Random funny popup on certain pages
     if (FUNNY_PAGES.includes(num) && Math.random() > 0.4) {

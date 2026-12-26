@@ -45,40 +45,27 @@
 <section class="page" id="page-2">
   <div class="sketch-wrap">
     <div class="sketch-container" id="sketchContainer">
-      <!-- Sketch SVG overlay -->
       <svg class="sketch-svg" id="sketchSvg" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
-        <!-- Face outline -->
         <ellipse class="sk-line" cx="200" cy="200" rx="120" ry="145" fill="none" stroke="#90caf9" stroke-width="1.5"/>
-        <!-- Hair top -->
         <path class="sk-line" d="M 90 160 Q 120 60 200 70 Q 280 60 310 160" fill="none" stroke="#90caf9" stroke-width="1.5"/>
-        <!-- Hair sides -->
         <path class="sk-line" d="M 90 160 Q 75 220 85 280" fill="none" stroke="#90caf9" stroke-width="1.2"/>
         <path class="sk-line" d="M 310 160 Q 325 220 315 280" fill="none" stroke="#90caf9" stroke-width="1.2"/>
-        <!-- Eyes -->
         <ellipse class="sk-line" cx="160" cy="195" rx="22" ry="12" fill="none" stroke="#90caf9" stroke-width="1.5"/>
         <ellipse class="sk-line" cx="240" cy="195" rx="22" ry="12" fill="none" stroke="#90caf9" stroke-width="1.5"/>
-        <!-- Pupils -->
         <circle class="sk-line" cx="160" cy="197" r="7" fill="none" stroke="#5ba4f5" stroke-width="1.5"/>
         <circle class="sk-line" cx="240" cy="197" r="7" fill="none" stroke="#5ba4f5" stroke-width="1.5"/>
-        <!-- Eyebrows -->
         <path class="sk-line" d="M 138 178 Q 160 170 182 178" fill="none" stroke="#90caf9" stroke-width="1.5"/>
         <path class="sk-line" d="M 218 178 Q 240 170 262 178" fill="none" stroke="#90caf9" stroke-width="1.5"/>
-        <!-- Nose -->
         <path class="sk-line" d="M 200 205 Q 190 230 195 240 Q 200 245 205 240 Q 210 230 200 205" fill="none" stroke="#90caf9" stroke-width="1.2"/>
-        <!-- Smile -->
         <path class="sk-line" d="M 170 265 Q 200 285 230 265" fill="none" stroke="#90caf9" stroke-width="1.8"/>
-        <!-- Stethoscope hint -->
         <path class="sk-line" d="M 155 345 Q 150 380 170 390 Q 200 400 230 390 Q 250 380 245 345" fill="none" stroke="#8b6be8" stroke-width="1.5"/>
         <circle class="sk-line" cx="200" cy="405" r="12" fill="none" stroke="#8b6be8" stroke-width="1.5"/>
-        <!-- Sparkles -->
         <text class="sk-line" x="60" y="140" font-size="20" fill="#90caf9" opacity="0.6">✨</text>
         <text class="sk-line" x="320" y="140" font-size="20" fill="#90caf9" opacity="0.6">✨</text>
         <text class="sk-line" x="80" y="320" font-size="16" fill="#8b6be8" opacity="0.5">🪻</text>
         <text class="sk-line" x="300" y="320" font-size="16" fill="#8b6be8" opacity="0.5">🪻</text>
       </svg>
-      <!-- Actual photo (reveals after sketch) -->
       <img class="sketch-photo" id="sketchPhoto" src="photos/khushi1.jpg" alt="Khushi" />
-      <!-- Glow ring -->
       <div class="photo-ring"></div>
     </div>
     <div class="sketch-text" id="sketchText">
@@ -88,6 +75,38 @@
     <button class="next-btn" id="sketchBtn" onclick="goTo(3)" style="opacity:0;pointer-events:none;">
       <span>Aage Chalo</span><i class="arrow">→</i>
     </button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 2B — MOON PAGES
+═══════════════════════════════ -->
+<section class="page" id="page-2b">
+  <div class="moon-page">
+    <div class="moon-split">
+      <div class="moon-card">
+        <div class="moon-img-wrap">
+          <img src="photos/nightmoon.jpg" alt="Night Moon" class="moon-img" />
+          <div class="moon-overlay"></div>
+        </div>
+        <div class="moon-text">
+          <span class="moon-label">🌙 Raat Ka Chand</span>
+          <p class="moon-quote">"Raat ko jab akela hoon,<br/>chand dekh ke tumhe yaad karta hoon..."</p>
+        </div>
+      </div>
+      <div class="moon-card">
+        <div class="moon-img-wrap">
+          <img src="photos/morningmoon.jpg" alt="Morning Moon" class="moon-img" />
+          <div class="moon-overlay"></div>
+        </div>
+        <div class="moon-text">
+          <span class="moon-label">🌤️ Subah Ka Chand</span>
+          <p class="moon-quote">"Subah bhi chand dikhta hai tumhe —<br/>aur mujhe tum dikhte ho." 💙</p>
+        </div>
+      </div>
+    </div>
+    <p class="moon-main-text">Khushi, tumhe chand kitna pasand hai — aur sach mein, chand bhi utna hi beautiful hai jitna tum. 🥹🌙</p>
+    <button class="next-btn" onclick="goTo(3)"><span>Aage Chalo</span><i class="arrow">→</i></button>
   </div>
 </section>
 
@@ -169,7 +188,69 @@
       </div>
     </div>
     <p class="funny-footer">Okay okay serious ho jaata hoon... thodi der ke liye. 😄💙</p>
-    <button class="next-btn" onclick="goTo(6)"><span>Aage Chalo</span><i class="arrow">→</i></button>
+    <button class="next-btn" onclick="goTo('6b')"><span>Tumhari Photos Dekho</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 6B — PHOTO GALLERY
+═══════════════════════════════ -->
+<section class="page" id="page-6b">
+  <div class="gallery-wrap">
+    <h2 class="gallery-title">Tumhari Kuch Jhalakiyaan 💙</h2>
+    <p class="gallery-sub">Har photo mein kuch alag hi baat hai tumhari... 🥹</p>
+    <div class="gallery-grid">
+      <div class="gallery-item g-tall"><img src="photos/khushi2.jpg" alt="" /><div class="gallery-overlay"><p>Yeh smile... 😊</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi3.jpg" alt="" /><div class="gallery-overlay"><p>Itni cute 🥹</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi4.jpg" alt="" /><div class="gallery-overlay"><p>Beautiful 💙</p></div></div>
+      <div class="gallery-item g-wide"><img src="photos/khushi5.jpg" alt="" /><div class="gallery-overlay"><p>Meri favourite 🌸</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi6.jpg" alt="" /><div class="gallery-overlay"><p>Ekdum natural ✨</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi7.jpg" alt="" /><div class="gallery-overlay"><p>Khoobsurat 🪻</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi8.jpg" alt="" /><div class="gallery-overlay"><p>Aankhen 👀💙</p></div></div>
+      <div class="gallery-item g-tall"><img src="photos/khushi9.jpg" alt="" /><div class="gallery-overlay"><p>Yeh wali toh... 🥹</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi10.jpg" alt="" /><div class="gallery-overlay"><p>Simple aur stunning 💙</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi11.jpg" alt="" /><div class="gallery-overlay"><p>So pretty 🌷</p></div></div>
+      <div class="gallery-item g-wide"><img src="photos/khushi12.jpg" alt="" /><div class="gallery-overlay"><p>Dil khush ho gaya 😊</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi13.jpg" alt="" /><div class="gallery-overlay"><p>Gorgeous 💙</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi14.jpg" alt="" /><div class="gallery-overlay"><p>Yeh expression 🥹</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi15.jpg" alt="" /><div class="gallery-overlay"><p>Beautiful soul ❤️</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi16.jpg" alt="" /><div class="gallery-overlay"><p>Meri Doctor Sahiba 🩺</p></div></div>
+      <div class="gallery-item"><img src="photos/khushi17.jpg" alt="" /><div class="gallery-overlay"><p>Rare like Blue Orchid 🪻</p></div></div>
+    </div>
+    <button class="next-btn" onclick="goTo('6c')" style="margin-top:24px;"><span>Aur Dekho 🎬</span><i class="arrow">→</i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════
+     PAGE 6C — VIDEO MEMORIES
+═══════════════════════════════ -->
+<section class="page" id="page-6c">
+  <div class="video-wrap">
+    <h2 class="gallery-title">Kuch Chalta Hua Waqt 🎬💙</h2>
+    <p class="gallery-sub">Yeh moments... bas feel karo. 🥹</p>
+    <div class="video-grid">
+      <div class="video-item">
+        <video src="videos/video1.mp4" controls playsinline preload="metadata" class="vid-player"></video>
+        <p class="vid-caption">💙 Moment 1</p>
+      </div>
+      <div class="video-item">
+        <video src="videos/video2.mp4" controls playsinline preload="metadata" class="vid-player"></video>
+        <p class="vid-caption">🌸 Moment 2</p>
+      </div>
+      <div class="video-item">
+        <video src="videos/video3.mp4" controls playsinline preload="metadata" class="vid-player"></video>
+        <p class="vid-caption">✨ Moment 3</p>
+      </div>
+      <div class="video-item">
+        <video src="videos/video4.mp4" controls playsinline preload="metadata" class="vid-player"></video>
+        <p class="vid-caption">🥹 Moment 4</p>
+      </div>
+      <div class="video-item">
+        <video src="videos/video5.mp4" controls playsinline preload="metadata" class="vid-player"></video>
+        <p class="vid-caption">❤️ Moment 5</p>
+      </div>
+    </div>
+    <button class="next-btn" onclick="goTo(7)" style="margin-top:24px;"><span>Aage Chalo</span><i class="arrow">→</i></button>
   </div>
 </section>
 
