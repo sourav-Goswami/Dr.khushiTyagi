@@ -269,7 +269,51 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--blue3);border-radius:10px}
 
 /* ============================================================
-   MOON PAGE
+   PHOTO PAGES
+   ============================================================ */
+.photo-page-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;max-width:680px;width:100%;margin:auto;padding:20px 16px;animation:pageEnter .9s ease both}
+
+/* Pre-animation */
+.photo-reveal-box{width:100%;display:flex;justify-content:center;align-items:center;min-height:260px}
+.pre-anim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:fadeSlide .6s ease both}
+.anim-rings{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center}
+.anim-ring{position:absolute;border-radius:50%;border:1px solid rgba(93,164,245,.5);animation:expandRingPulse 2s ease-in-out infinite}
+.r1{width:50px;height:50px;animation-delay:0s}.r2{width:85px;height:85px;animation-delay:.3s}.r3{width:120px;height:120px;animation-delay:.6s}
+@keyframes expandRingPulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.08);opacity:.4}}
+.anim-emoji{font-size:2.8rem;animation:float 2s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(93,164,245,.7))}
+.anim-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--muted);letter-spacing:2px}
+.anim-eyes{display:flex;gap:24px;margin-bottom:4px}
+.anim-eye{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#5ba4f5,#1a3a7c);box-shadow:0 0 20px rgba(93,164,245,.7);animation:eyePulse 2s ease-in-out infinite}
+.anim-eye:nth-child(2){animation-delay:.4s}
+.anim-candles{display:flex;gap:16px;font-size:2rem;animation:float 2s ease-in-out infinite}
+.anim-candle{display:inline-block;animation:candleFlicker 1.5s ease-in-out infinite alternate}
+.anim-candle:nth-child(2){animation-delay:.3s}.anim-candle:nth-child(3){animation-delay:.6s}
+@keyframes candleFlicker{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.1) rotate(3deg)}}
+.anim-petals{display:flex;gap:16px;font-size:2rem;animation:float 2s ease-in-out infinite}
+
+/* Photo frame */
+.photo-frame-box{position:relative;width:280px;height:340px;border-radius:20px;overflow:hidden;border:2px solid rgba(93,164,245,.25);box-shadow:0 0 50px rgba(45,107,191,.3),0 0 100px rgba(45,107,191,.1)}
+.reveal-photo{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.moon-photo{object-fit:contain;background:#04091a}
+.photo-shine{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08) 0%,transparent 50%,transparent 100%);border-radius:18px;pointer-events:none}
+
+/* Text box */
+.photo-text-box{width:100%;background:rgba(7,14,36,.7);border:1px solid rgba(93,164,245,.12);border-radius:20px;padding:24px 28px;backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(45,107,191,.1)}
+.typewriter-text{font-family:'Cormorant Garamond',serif;font-size:clamp(.95rem,2.2vw,1.1rem);font-weight:300;color:var(--soft);line-height:2;white-space:pre-wrap;min-height:60px}
+.typewriter-text .cursor{color:var(--blue4);animation:blink .7s ease-in-out infinite;font-weight:300}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.photo-next-btn{margin-top:4px}
+
+/* Photo ring */
+.photo-ring{position:absolute;inset:-8px;border-radius:24px;border:1px solid rgba(93,164,245,.2);box-shadow:0 0 40px rgba(93,164,245,.2);z-index:1;animation:ringPulse 3s ease-in-out infinite;pointer-events:none}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 40px rgba(93,164,245,.2)}50%{box-shadow:0 0 60px rgba(93,164,245,.4)}}
+
+/* Sketch container */
+.sketch-container{position:relative;width:280px;height:340px}
+.sketch-svg{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.sketch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;opacity:0;z-index:2;border:2px solid rgba(93,164,245,.25)}
+
+/* ============================================================
    ============================================================ */
 .moon-page{max-width:800px;width:100%;margin:auto;text-align:center;animation:pageEnter .9s ease both;padding:20px 16px}
 .moon-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}

@@ -64,36 +64,33 @@ setInterval(spawnParticle, 1300);
 //  FUNNY POPUPS
 // ============================================================
 const FUNNY_MSGS = [
-  { emoji: '😂', text: '"Doctor hoke bhi mera dard nahi samjha? Malpractice hai yeh!"' },
-  { emoji: '🩺', text: '"Warning: Is website ka zyada use karne se feelings badh sakti hain." 😂💙' },
-  { emoji: '🤣', text: '"Itna padhke bhi smile nahi aayi? Doctor ki degree wapas karo!" 😂' },
-  { emoji: '😭', text: '"Maine yeh website banane mein itna dil lagaya — aur tum scroll kar rahi ho jaise prescription padhna ho." 😂' },
-  { emoji: '💙', text: '"Side effects: Unexpected smiling, butterflies in stomach, aur mujhe yaad karna." 😘' },
+  { emoji: '🤣', text: 'Yaad hai Ansal Plaza wala park 🌿\nye ladki upar jaake let gayi 😭\nphir roll karte-karte neeche aayi\naur poori gandi ho gayi 🤣🤣\nDoctor sahiba gayi thi ghoomne\nwapas aayi mitti me lot ke 🩺😂' },
+
+  // BAAD MEIN ADD KARNE HAIN — 4 aur incidents
+  // { emoji: '😂', text: 'Incident 2 yahan aayega' },
+  // { emoji: '😂', text: 'Incident 3 yahan aayega' },
+  // { emoji: '😂', text: 'Incident 4 yahan aayega' },
+  // { emoji: '😂', text: 'Incident 5 yahan aayega' },
 ];
-let funnyShown = false;
 
 function showFunny() {
   const msg = FUNNY_MSGS[Math.floor(Math.random()*FUNNY_MSGS.length)];
   document.getElementById('funnyEmoji').textContent = msg.emoji;
   document.getElementById('funnyText').textContent  = msg.text;
   document.getElementById('funnyPopup').classList.add('show');
-  funnyShown = true;
 }
 
 function closeFunny() {
   document.getElementById('funnyPopup').classList.remove('show');
 }
 
-// Show funny popup randomly on some pages
-const FUNNY_PAGES = [4, 7, 10, 13];
-
 // ============================================================
 //  NO BUTTON
 // ============================================================
 const NO_RESPONSES = [
-  'Arre nahi yaar! 😂 Koi option nahi hai — andar aana hi padega!',
-  'Nahi matlab? Doctor ho — ek website nahi dekh sakti? 😂',
-  'Yeh button sirf decoration ke liye hai. 😂💙 Andar aao!',
+  'Arre nahi yaar 😂 Koi option nahi hai andar aana hi padega',
+  'Nahi matlab Doctor ho ek website nahi dekh sakti 😂',
+  'Yeh button sirf decoration ke liye hai 😂💙 Andar aao',
 ];
 let noCount = 0;
 
@@ -101,73 +98,203 @@ function noClick() {
   const btn = document.querySelector('.ready-no');
   btn.textContent = NO_RESPONSES[noCount % NO_RESPONSES.length];
   noCount++;
-  btn.style.fontSize = '0.7rem';
+  btn.style.fontSize = '0.72rem';
+  setTimeout(() => { btn.textContent = 'Abhi Nahi...'; btn.style.fontSize = ''; }, 2500);
+}
+
+// ============================================================
+//  TYPEWRITER ANIMATION
+// ============================================================
+function typewriterEffect(el, text, speed=18) {
+  el.innerHTML = '';
+  el.classList.add('typing-active');
+  const lines = text.split('\n');
+  let lineIndex = 0, charIndex = 0;
+  let container = document.createElement('div');
+  el.appendChild(container);
+
+  function typeLine() {
+    if (lineIndex >= lines.length) {
+      el.classList.remove('typing-active');
+      el.classList.add('typing-done');
+      return;
+    }
+
+    const line = lines[lineIndex];
+
+    if (line === '') {
+      container.innerHTML += '<br/>';
+      lineIndex++;
+      charIndex = 0;
+      setTimeout(typeLine, speed * 3);
+      return;
+    }
+
+    if (charIndex < line.length) {
+      container.innerHTML = container.innerHTML.replace(/<span class="cursor">.*?<\/span>/, '');
+      const currentText = container.innerHTML;
+      // Add char by char
+      const textNode = document.createTextNode(line[charIndex]);
+      const tempSpan = document.createElement('span');
+      tempSpan.className = 'cursor';
+      tempSpan.textContent = '|';
+      container.appendChild(textNode);
+      container.appendChild(tempSpan);
+      charIndex++;
+      setTimeout(typeLine, speed);
+    } else {
+      // Line done
+      container.innerHTML = container.innerHTML.replace(/<span class="cursor">.*?<\/span>/, '');
+      container.innerHTML += '<br/>';
+      lineIndex++;
+      charIndex = 0;
+      setTimeout(typeLine, speed * 4);
+    }
+  }
+
+  typeLine();
+}
+
+// ============================================================
+//  PHOTO PAGE ANIMATIONS
+// ============================================================
+
+// Pages with photo reveal
+const PHOTO_PAGES = [2, 4, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+
+function runPhotoPageAnim(pageNum) {
+  // Page 2 is special - sketch animation
+  if (pageNum === 2) {
+    runSketchAnimation();
+    return;
+  }
+
+  const preAnim   = document.getElementById('preAnim' + pageNum);
+  const photoFrame = document.getElementById('photoFrame' + pageNum);
+  const photoText  = document.getElementById('photoText'  + pageNum);
+  const nextBtn    = document.getElementById('nextBtn'    + pageNum);
+
+  if (!preAnim || !photoFrame) return;
+
+  // Show pre-animation for 2.5s
   setTimeout(() => {
-    btn.textContent = 'Abhi Nahi...';
-    btn.style.fontSize = '';
-  }, 2000);
+    // Fade out pre-anim
+    preAnim.style.transition = 'opacity 0.6s ease';
+    preAnim.style.opacity = '0';
+
+    setTimeout(() => {
+      preAnim.style.display = 'none';
+      photoFrame.style.display = 'block';
+
+      // Animate photo in
+      const img = photoFrame.querySelector('.reveal-photo');
+      img.style.opacity = '0';
+      img.style.transform = 'scale(0.85)';
+      img.style.transition = 'opacity 1.2s ease, transform 1.2s cubic-bezier(0.34,1.56,0.64,1)';
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          img.style.opacity = '1';
+          img.style.transform = 'scale(1)';
+        }, 50);
+      });
+
+      // Show text after photo appears
+      setTimeout(() => {
+        if (photoText) {
+          photoText.style.transition = 'opacity 0.8s ease';
+          photoText.style.opacity = '1';
+          // Start typewriter
+          const twEl = photoText.querySelector('.typewriter-text');
+          if (twEl) {
+            const text = twEl.getAttribute('data-text');
+            typewriterEffect(twEl, text, 16);
+          }
+        }
+
+        // Show next btn after typing starts
+        setTimeout(() => {
+          if (nextBtn) {
+            nextBtn.style.transition = 'opacity 0.8s ease';
+            nextBtn.style.opacity = '1';
+            nextBtn.style.pointerEvents = 'all';
+          }
+          burstParticles(6);
+        }, 3000);
+
+      }, 1200);
+
+    }, 600);
+  }, 2200);
 }
 
 // ============================================================
 //  SKETCH ANIMATION (Page 2)
 // ============================================================
 function runSketchAnimation() {
-  const lines = document.querySelectorAll('.sk-line');
-  const photo = document.getElementById('sketchPhoto');
-  const btn   = document.getElementById('sketchBtn');
-  const textEl= document.getElementById('sketchText');
+  const preAnim = document.getElementById('preAnim2');
+  const sketchContainer = document.getElementById('sketchContainer');
+  const photo   = document.getElementById('sketchPhoto');
+  const textEl  = document.getElementById('photoText2');
+  const btn     = document.getElementById('nextBtn2');
 
-  // Set all lines hidden initially
-  lines.forEach(l => {
-    if (l.tagName === 'text') {
-      l.style.opacity = '0';
-      l.style.transition = 'opacity 0.5s';
-    } else {
-      const len = l.getTotalLength ? l.getTotalLength() : 300;
-      l.style.strokeDasharray  = len;
-      l.style.strokeDashoffset = len;
-      l.style.transition = 'none';
-    }
-  });
+  if (!sketchContainer) return;
 
-  photo.style.opacity = '0';
-  textEl.style.opacity = '0';
-
-  // Draw lines one by one
-  let delay = 400;
-  lines.forEach((l, i) => {
-    setTimeout(() => {
-      if (l.tagName === 'text') {
-        l.style.opacity = '1';
-      } else {
-        l.style.transition = `stroke-dashoffset 0.6s ease`;
-        l.style.strokeDashoffset = '0';
-      }
-    }, delay);
-    delay += 180;
-  });
-
-  // After sketch done — reveal photo
+  // Hide pre-anim, show sketch
   setTimeout(() => {
-    photo.style.transition = 'opacity 1.5s ease';
-    photo.style.opacity    = '1';
-    textEl.style.transition = 'opacity 1s ease 0.5s';
-    textEl.style.opacity    = '1';
-
-    // Fade out sketch
+    if (preAnim) { preAnim.style.transition = 'opacity 0.6s'; preAnim.style.opacity = '0'; }
     setTimeout(() => {
-      document.getElementById('sketchSvg').style.transition = 'opacity 1s ease';
-      document.getElementById('sketchSvg').style.opacity    = '0';
-    }, 1000);
+      if (preAnim) preAnim.style.display = 'none';
+      sketchContainer.style.display = 'block';
 
-    // Show next button
-    setTimeout(() => {
-      btn.style.transition    = 'opacity 0.8s ease';
-      btn.style.opacity       = '1';
-      btn.style.pointerEvents = 'all';
-      burstParticles(8);
-    }, 2000);
-  }, delay + 500);
+      const lines = document.querySelectorAll('.sk-line');
+      lines.forEach(l => {
+        if (l.tagName === 'text') { l.style.opacity = '0'; l.style.transition = 'opacity 0.5s'; }
+        else {
+          const len = l.getTotalLength ? l.getTotalLength() : 300;
+          l.style.strokeDasharray = len;
+          l.style.strokeDashoffset = len;
+          l.style.transition = 'none';
+        }
+      });
+
+      photo.style.opacity = '0';
+
+      let delay = 300;
+      lines.forEach((l) => {
+        setTimeout(() => {
+          if (l.tagName === 'text') { l.style.opacity = '1'; }
+          else { l.style.transition = 'stroke-dashoffset 0.5s ease'; l.style.strokeDashoffset = '0'; }
+        }, delay);
+        delay += 160;
+      });
+
+      // Reveal photo
+      setTimeout(() => {
+        photo.style.transition = 'opacity 1.5s ease';
+        photo.style.opacity = '1';
+        document.getElementById('sketchSvg').style.transition = 'opacity 1s ease';
+        setTimeout(() => {
+          document.getElementById('sketchSvg').style.opacity = '0';
+        }, 1000);
+
+        // Show text
+        setTimeout(() => {
+          if (textEl) {
+            textEl.style.transition = 'opacity 0.8s ease';
+            textEl.style.opacity = '1';
+            const twEl = textEl.querySelector('.typewriter-text');
+            if (twEl) typewriterEffect(twEl, twEl.getAttribute('data-text'), 16);
+          }
+          setTimeout(() => {
+            if (btn) { btn.style.transition = 'opacity 0.8s ease'; btn.style.opacity = '1'; btn.style.pointerEvents = 'all'; }
+            burstParticles(8);
+          }, 3000);
+        }, 1500);
+
+      }, delay + 400);
+    }, 600);
+  }, 1800);
 }
 
 // ============================================================
@@ -188,20 +315,16 @@ function goTo(num) {
     to.scrollTop = 0;
     burstParticles(5);
 
-    // Sketch animation on page 2
-    if (num === 2) setTimeout(runSketchAnimation, 600);
-    // After sketch show moon page
-    if (num === 2) {
-      const sketchBtn = document.getElementById('sketchBtn');
-      if (sketchBtn) sketchBtn.onclick = () => goTo('2b');
+    // Run photo animation
+    if (PHOTO_PAGES.includes(num)) {
+      setTimeout(() => runPhotoPageAnim(num), 400);
     }
 
-    // Random funny popup on certain pages
-    if (FUNNY_PAGES.includes(num) && Math.random() > 0.4) {
-      setTimeout(showFunny, 3000);
+    // Random funny popup
+    if ([5, 7, 11, 23].includes(num) && Math.random() > 0.5) {
+      setTimeout(showFunny, 4000);
     }
 
-    // Auto go to final page after form success
   }, 80);
 
   currentPage = num;
@@ -213,7 +336,7 @@ document.addEventListener('keydown', e => {
     const active = document.querySelector('.page.active');
     if (!active) return;
     const btn = active.querySelector('.next-btn, .cta-btn, .ready-yes');
-    if (btn) btn.click();
+    if (btn && btn.style.pointerEvents !== 'none') btn.click();
   }
 });
 
@@ -225,7 +348,7 @@ if (form) {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = form.querySelector('.submit-btn');
-    btn.innerHTML = '<span>Bhej raha hun... 💙</span>';
+    btn.innerHTML = '<span>Bhej raha hun 💙</span>';
     btn.disabled  = true;
     try {
       const res = await fetch(form.action, {
@@ -235,13 +358,13 @@ if (form) {
         form.style.display = 'none';
         document.getElementById('success-msg').style.display = 'block';
         burstParticles(22);
-        setTimeout(() => goTo(17), 3500);
+        setTimeout(() => goTo(29), 3500);
       } else {
-        btn.innerHTML = '<span>Kuch problem aayi, dobara try karo 💙</span>';
+        btn.innerHTML = '<span>Kuch problem aayi dobara try karo 💙</span>';
         btn.disabled  = false;
       }
     } catch {
-      btn.innerHTML = '<span>Network error — dobara try karo...</span>';
+      btn.innerHTML = '<span>Network error dobara try karo</span>';
       btn.disabled  = false;
     }
   });
