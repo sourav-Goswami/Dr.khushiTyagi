@@ -61,7 +61,7 @@ spawnParticle();
 setInterval(spawnParticle, 1300);
 
 // ============================================================
-//  FUNNY POPUPS
+//  FUNNY POPUP
 // ============================================================
 const FUNNY_MSGS = [
   { emoji: '🤣', text: 'Yaad hai Ansal Plaza wala park 🌿\nye ladki upar jaake let gayi 😭\nphir roll karte-karte neeche aayi\naur poori gandi ho gayi 🤣🤣\nDoctor sahiba gayi thi ghoomne\nwapas aayi mitti me lot ke 🩺😂' },
@@ -103,116 +103,85 @@ function noClick() {
 }
 
 // ============================================================
-//  TYPEWRITER ANIMATION
+//  TYPEWRITER
 // ============================================================
-function typewriterEffect(el, text, speed=18) {
+function typewriterEffect(el, text, speed=20) {
   el.innerHTML = '';
-  el.classList.add('typing-active');
   const lines = text.split('\n');
   let lineIndex = 0, charIndex = 0;
   let container = document.createElement('div');
   el.appendChild(container);
 
   function typeLine() {
-    if (lineIndex >= lines.length) {
-      el.classList.remove('typing-active');
-      el.classList.add('typing-done');
-      return;
-    }
-
+    if (lineIndex >= lines.length) return;
     const line = lines[lineIndex];
 
     if (line === '') {
       container.innerHTML += '<br/>';
-      lineIndex++;
-      charIndex = 0;
+      lineIndex++; charIndex = 0;
       setTimeout(typeLine, speed * 3);
       return;
     }
 
     if (charIndex < line.length) {
-      container.innerHTML = container.innerHTML.replace(/<span class="cursor">.*?<\/span>/, '');
-      const currentText = container.innerHTML;
-      // Add char by char
-      const textNode = document.createTextNode(line[charIndex]);
-      const tempSpan = document.createElement('span');
-      tempSpan.className = 'cursor';
-      tempSpan.textContent = '|';
-      container.appendChild(textNode);
-      container.appendChild(tempSpan);
+      // Remove old cursor
+      const oldCursor = container.querySelector('.cursor');
+      if (oldCursor) oldCursor.remove();
+      // Add char
+      container.innerHTML = container.innerHTML + line[charIndex];
+      // Add cursor
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      cursor.textContent = '|';
+      container.appendChild(cursor);
       charIndex++;
       setTimeout(typeLine, speed);
     } else {
-      // Line done
-      container.innerHTML = container.innerHTML.replace(/<span class="cursor">.*?<\/span>/, '');
+      const oldCursor = container.querySelector('.cursor');
+      if (oldCursor) oldCursor.remove();
       container.innerHTML += '<br/>';
-      lineIndex++;
-      charIndex = 0;
-      setTimeout(typeLine, speed * 4);
+      lineIndex++; charIndex = 0;
+      setTimeout(typeLine, speed * 5);
     }
   }
-
   typeLine();
 }
 
 // ============================================================
-//  PHOTO PAGE ANIMATIONS
+//  HERO PAGE ANIMATION (Photo pages)
 // ============================================================
+const HERO_PHOTO_PAGES = [2, 5, 9, 11, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 
-// Pages with photo reveal
-const PHOTO_PAGES = [2, 4, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+function runHeroPageAnim(pageNum) {
+  if (pageNum === 2) { runSketchAnimation(); return; }
 
-function runPhotoPageAnim(pageNum) {
-  // Page 2 is special - sketch animation
-  if (pageNum === 2) {
-    runSketchAnimation();
-    return;
-  }
+  const preAnim    = document.getElementById('preAnim'    + pageNum);
+  const heroBg     = document.getElementById('heroBg'     + pageNum);
+  const heroContent= document.getElementById('heroContent'+ pageNum);
+  const nextBtn    = document.getElementById('nextBtn'     + pageNum);
 
-  const preAnim   = document.getElementById('preAnim' + pageNum);
-  const photoFrame = document.getElementById('photoFrame' + pageNum);
-  const photoText  = document.getElementById('photoText'  + pageNum);
-  const nextBtn    = document.getElementById('nextBtn'    + pageNum);
+  if (!preAnim || !heroBg) return;
 
-  if (!preAnim || !photoFrame) return;
-
-  // Show pre-animation for 2.5s
+  // Show pre-anim for 2.2s then reveal photo
   setTimeout(() => {
-    // Fade out pre-anim
-    preAnim.style.transition = 'opacity 0.6s ease';
+    preAnim.style.transition = 'opacity 0.6s';
     preAnim.style.opacity = '0';
 
     setTimeout(() => {
       preAnim.style.display = 'none';
-      photoFrame.style.display = 'block';
+      heroBg.style.transition = 'opacity 1.4s ease';
+      heroBg.style.opacity = '1';
 
-      // Animate photo in
-      const img = photoFrame.querySelector('.reveal-photo');
-      img.style.opacity = '0';
-      img.style.transform = 'scale(0.85)';
-      img.style.transition = 'opacity 1.2s ease, transform 1.2s cubic-bezier(0.34,1.56,0.64,1)';
-
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          img.style.opacity = '1';
-          img.style.transform = 'scale(1)';
-        }, 50);
-      });
-
-      // Show text after photo appears
+      // Show text after photo fades in
       setTimeout(() => {
-        if (photoText) {
-          photoText.style.transition = 'opacity 0.8s ease';
-          photoText.style.opacity = '1';
-          // Start typewriter
-          const twEl = photoText.querySelector('.typewriter-text');
-          if (twEl) {
-            const text = twEl.getAttribute('data-text');
-            typewriterEffect(twEl, text, 16);
-          }
+        if (heroContent) {
+          heroContent.style.transition = 'opacity 0.8s ease';
+          heroContent.style.opacity = '1';
+          const twEl = heroContent.querySelector('.hero-typewriter');
+          if (twEl) typewriterEffect(twEl, twEl.getAttribute('data-text'), 18);
         }
 
-        // Show next btn after typing starts
+        // Show next btn
         setTimeout(() => {
           if (nextBtn) {
             nextBtn.style.transition = 'opacity 0.8s ease';
@@ -220,32 +189,71 @@ function runPhotoPageAnim(pageNum) {
             nextBtn.style.pointerEvents = 'all';
           }
           burstParticles(6);
-        }, 3000);
+        }, 3500);
 
-      }, 1200);
-
+      }, 1400);
     }, 600);
-  }, 2200);
+  }, 2000);
 }
 
 // ============================================================
-//  SKETCH ANIMATION (Page 2)
+//  VIDEO PAGES ANIMATION
+// ============================================================
+const VIDEO_PAGES = [4, 7, 10, 12, 14];
+
+function runVideoPageAnim(pageNum) {
+  const nextBtn = document.getElementById('nextBtn' + pageNum);
+  // Show next btn after text types
+  setTimeout(() => {
+    // Start typewriter
+    const page = document.getElementById('page-' + pageNum);
+    if (page) {
+      const twEl = page.querySelector('.hero-typewriter');
+      if (twEl) typewriterEffect(twEl, twEl.getAttribute('data-text'), 20);
+    }
+    // Show next btn
+    setTimeout(() => {
+      if (nextBtn) {
+        nextBtn.style.transition = 'opacity 0.8s ease';
+        nextBtn.style.opacity = '1';
+        nextBtn.style.pointerEvents = 'all';
+      }
+    }, 3500);
+  }, 800);
+}
+
+// ============================================================
+//  CLINIC VIDEO CONTROL
+// ============================================================
+function toggleClinicVideo() {
+  const vid = document.getElementById('clinicVid');
+  const btn = document.querySelector('.vid-play-btn');
+  if (vid.paused) {
+    vid.play();
+    btn.textContent = '⏸ Pause';
+  } else {
+    vid.pause();
+    btn.textContent = '▶ Play Video';
+  }
+}
+
+// ============================================================
+//  SKETCH ANIMATION
 // ============================================================
 function runSketchAnimation() {
   const preAnim = document.getElementById('preAnim2');
   const sketchContainer = document.getElementById('sketchContainer');
   const photo   = document.getElementById('sketchPhoto');
-  const textEl  = document.getElementById('photoText2');
+  const heroBg  = document.getElementById('heroBg2');
+  const heroContent = document.getElementById('heroContent2');
   const btn     = document.getElementById('nextBtn2');
 
-  if (!sketchContainer) return;
-
-  // Hide pre-anim, show sketch
   setTimeout(() => {
     if (preAnim) { preAnim.style.transition = 'opacity 0.6s'; preAnim.style.opacity = '0'; }
     setTimeout(() => {
       if (preAnim) preAnim.style.display = 'none';
-      sketchContainer.style.display = 'block';
+      sketchContainer.style.display = 'flex';
+      sketchContainer.style.justifyContent = 'center';
 
       const lines = document.querySelectorAll('.sk-line');
       lines.forEach(l => {
@@ -257,13 +265,12 @@ function runSketchAnimation() {
           l.style.transition = 'none';
         }
       });
-
       photo.style.opacity = '0';
 
       let delay = 300;
-      lines.forEach((l) => {
+      lines.forEach(l => {
         setTimeout(() => {
-          if (l.tagName === 'text') { l.style.opacity = '1'; }
+          if (l.tagName === 'text') l.style.opacity = '1';
           else { l.style.transition = 'stroke-dashoffset 0.5s ease'; l.style.strokeDashoffset = '0'; }
         }, delay);
         delay += 160;
@@ -273,28 +280,34 @@ function runSketchAnimation() {
       setTimeout(() => {
         photo.style.transition = 'opacity 1.5s ease';
         photo.style.opacity = '1';
-        document.getElementById('sketchSvg').style.transition = 'opacity 1s ease';
         setTimeout(() => {
+          document.getElementById('sketchSvg').style.transition = 'opacity 1s ease';
           document.getElementById('sketchSvg').style.opacity = '0';
-        }, 1000);
 
-        // Show text
-        setTimeout(() => {
-          if (textEl) {
-            textEl.style.transition = 'opacity 0.8s ease';
-            textEl.style.opacity = '1';
-            const twEl = textEl.querySelector('.typewriter-text');
-            if (twEl) typewriterEffect(twEl, twEl.getAttribute('data-text'), 16);
-          }
+          // Now show full screen bg
           setTimeout(() => {
-            if (btn) { btn.style.transition = 'opacity 0.8s ease'; btn.style.opacity = '1'; btn.style.pointerEvents = 'all'; }
-            burstParticles(8);
-          }, 3000);
-        }, 1500);
+            sketchContainer.style.transition = 'opacity 0.8s ease';
+            sketchContainer.style.opacity = '0';
+            if (heroBg) { heroBg.style.transition = 'opacity 1.2s ease'; heroBg.style.opacity = '1'; }
 
+            setTimeout(() => {
+              sketchContainer.style.display = 'none';
+              if (heroContent) {
+                heroContent.style.transition = 'opacity 0.8s ease';
+                heroContent.style.opacity = '1';
+                const twEl = heroContent.querySelector('.hero-typewriter');
+                if (twEl) typewriterEffect(twEl, twEl.getAttribute('data-text'), 18);
+              }
+              setTimeout(() => {
+                if (btn) { btn.style.transition = 'opacity 0.8s ease'; btn.style.opacity = '1'; btn.style.pointerEvents = 'all'; }
+                burstParticles(8);
+              }, 3500);
+            }, 800);
+          }, 1000);
+        }, 1200);
       }, delay + 400);
     }, 600);
-  }, 1800);
+  }, 1500);
 }
 
 // ============================================================
@@ -315,15 +328,11 @@ function goTo(num) {
     to.scrollTop = 0;
     burstParticles(5);
 
-    // Run photo animation
-    if (PHOTO_PAGES.includes(num)) {
-      setTimeout(() => runPhotoPageAnim(num), 400);
-    }
+    if (HERO_PHOTO_PAGES.includes(num)) setTimeout(() => runHeroPageAnim(num), 300);
+    if (VIDEO_PAGES.includes(num)) setTimeout(() => runVideoPageAnim(num), 300);
 
-    // Random funny popup
-    if ([5, 7, 11, 23].includes(num) && Math.random() > 0.5) {
-      setTimeout(showFunny, 4000);
-    }
+    // Funny popup
+    if ([6, 8, 26].includes(num) && Math.random() > 0.4) setTimeout(showFunny, 4000);
 
   }, 80);
 
@@ -335,7 +344,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT')) {
     const active = document.querySelector('.page.active');
     if (!active) return;
-    const btn = active.querySelector('.next-btn, .cta-btn, .ready-yes');
+    const btn = active.querySelector('.hero-next-btn, .next-btn, .cta-btn, .ready-yes');
     if (btn && btn.style.pointerEvents !== 'none') btn.click();
   }
 });
@@ -358,7 +367,7 @@ if (form) {
         form.style.display = 'none';
         document.getElementById('success-msg').style.display = 'block';
         burstParticles(22);
-        setTimeout(() => goTo(29), 3500);
+        setTimeout(() => goTo(32), 3500);
       } else {
         btn.innerHTML = '<span>Kuch problem aayi dobara try karo 💙</span>';
         btn.disabled  = false;
