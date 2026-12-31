@@ -392,11 +392,12 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
   position:fixed;
   top:0;left:0;right:0;bottom:0;
   z-index:20;
-  overflow-y:scroll;
+  overflow-y:auto;
   -webkit-overflow-scrolling:touch;
-  background:rgba(4,9,26,0.9);
+  overscroll-behavior:contain;
+  background:rgba(4,9,26,0.92);
   backdrop-filter:blur(12px);
-  padding:16px 16px 60px;
+  padding:16px 16px 80px;
 }
 .vd-letter-inner{
   max-width:660px;
@@ -623,4 +624,5 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
   .fgroup label{font-size:.82rem}
   .fgroup input,.fgroup textarea{font-size:.88rem;padding:10px 14px}
 }
+
 

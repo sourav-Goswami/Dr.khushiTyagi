@@ -915,27 +915,44 @@ function typeVDLetter(el,text){
   let i=0,j=0;
   const c=document.createElement('div');
   el.appendChild(c);
+  
+  const letter=document.getElementById('vdLetter');
+  
   function type(){
     if(i>=lines.length){
-      // Letter done — advance timeline
       setTimeout(()=>{
-        const letter=document.getElementById('vdLetter');
-        if(letter) letter.style.display='none';
+        const letterEl=document.getElementById('vdLetter');
+        if(letterEl) letterEl.style.display='none';
         letterStarted=false;
         orchidList=[];
         letterDone();
       },2000);
       return;
     }
-    if(lines[i]===''){c.innerHTML+='<br/>';i++;j=0;setTimeout(type,45);return;}
+    if(lines[i]===''){
+      c.innerHTML+='<br/>';
+      i++;j=0;
+      setTimeout(type,45);
+      return;
+    }
     if(j<lines[i].length){
-      const old=c.querySelector('.tcursor');if(old)old.remove();
+      const old=c.querySelector('.tcursor');
+      if(old)old.remove();
       c.innerHTML+=lines[i][j];
-      const cur=document.createElement('span');cur.className='tcursor';cur.textContent='|';
-      c.appendChild(cur);j++;setTimeout(type,22);
+      const cur=document.createElement('span');
+      cur.className='tcursor';
+      cur.textContent='|';
+      c.appendChild(cur);
+      j++;
+      // Auto scroll down as text types
+      if(letter) letter.scrollTop = letter.scrollHeight;
+      setTimeout(type,22);
     } else {
-      const old=c.querySelector('.tcursor');if(old)old.remove();
-      c.innerHTML+='<br/>';i++;j=0;setTimeout(type,45);
+      const old=c.querySelector('.tcursor');
+      if(old)old.remove();
+      c.innerHTML+='<br/>';
+      i++;j=0;
+      setTimeout(type,45);
     }
   }
   type();
