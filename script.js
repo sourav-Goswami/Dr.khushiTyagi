@@ -1374,36 +1374,15 @@ function goTo(num) {
 function updateNavBar(pageNum) {
   const nav = document.getElementById('pageNavBar');
   if (!nav) return;
-
-  // Clear
   nav.innerHTML = '';
 
-  // Back button — always (except page 33 which is first)
+  // Back button — always (except first page)
   if (pageNum !== 33) {
     const backBtn = document.createElement('button');
     backBtn.className = 'pnav-btn';
     backBtn.textContent = '← Back';
     backBtn.onclick = () => goBack();
     nav.appendChild(backBtn);
-  }
-
-  // Open button — only for special pages
-  if (OPEN_PAGES[pageNum]) {
-    const openBtn = document.createElement('button');
-    openBtn.className = 'pnav-btn open-btn';
-    openBtn.textContent = OPEN_PAGES[pageNum].label;
-    openBtn.onclick = () => openSpecial(pageNum);
-    nav.appendChild(openBtn);
-  }
-
-  // Continue button — always (except final page)
-  const nextPageNum = getNextPage(pageNum);
-  if (nextPageNum !== null) {
-    const contBtn = document.createElement('button');
-    contBtn.className = 'pnav-btn active-btn';
-    contBtn.textContent = 'Continue →';
-    contBtn.onclick = () => goTo(nextPageNum);
-    nav.appendChild(contBtn);
   }
 }
 
