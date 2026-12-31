@@ -880,13 +880,13 @@
 
     <div class="months-grid" id="monthsGrid">
 
-      <!-- JANUARY — UNLOCKS 1 JAN 12:00 AM -->
-      <div class="month-box unlocked" id="month-1" onclick="openMonth(1)">
-        <div class="month-glow"></div>
+      <!-- JANUARY — UNLOCKS 31 DEC 12:00 AM -->
+      <div class="month-box locked" id="month-1">
+        <div class="month-lock">🔒</div>
         <span class="month-num">01</span>
         <span class="month-name">January</span>
         <span class="month-emoji">🎆</span>
-        <span class="month-status open">Kholo 💙</span>
+        <div class="month-countdown" id="cd-1"></div>
       </div>
 
       <!-- FEBRUARY — UNLOCKS 1 FEB -->

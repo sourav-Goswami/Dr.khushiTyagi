@@ -340,11 +340,11 @@ function formatCountdown(ms) {
 
 // TESTING MODE — January always unlocked, no timer
 // To lock again: change TESTING_MODE to false
-const TESTING_MODE = true;
+const TESTING_MODE = false;
 
 function updateCountdowns() {
   const now = new Date();
-  for (let i = 2; i <= 12; i++) {
+  for (let i = 1; i <= 12; i++) {
     const el  = document.getElementById('cd-' + i);
     const box = document.getElementById('month-' + i);
     if (!el || !box) continue;
@@ -363,12 +363,7 @@ function updateCountdowns() {
       const lockEl = box.querySelector('.month-lock');
       if (lockEl) lockEl.style.display = 'none';
     } else {
-      // Show countdown only if not testing
-      if (!TESTING_MODE) {
-        el.textContent = formatCountdown(diff);
-      } else {
-        el.textContent = 'Coming Soon...';
-      }
+      el.textContent = formatCountdown(diff);
     }
   }
 }
