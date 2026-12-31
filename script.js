@@ -384,10 +384,13 @@ function openMonth(num) {
 }
 
 // ============================================================
-//  VIRTUAL DATE — CINEMATIC CANVAS ENGINE
+//  VIRTUAL DATE — handled in virtual-date.js
+// ============================================================
+const JANUARY_SCRIPT = ''; // kept for reference — actual script in virtual-date.js
+
 // ============================================================
 
-let vdCanvas, vdCtx, vdW, vdH;
+// Virtual date engine moved to virtual-date.js
 let vdScene = 0;
 let vdAnimFrame = null;
 let vdParticles = [];
@@ -1400,3 +1403,4 @@ if (form) {
     }
   });
 }
+
