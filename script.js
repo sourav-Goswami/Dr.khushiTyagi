@@ -1337,7 +1337,7 @@ function drawScene_End() {
 // ============================================================
 //  PAGE NAVIGATION — with Back | Open | Continue nav bar
 // ============================================================
-let currentPage = 33;
+let currentPage = 1;
 
 // Pages that have "Open" content (virtual date etc)
 const OPEN_PAGES = {
@@ -1414,12 +1414,12 @@ function updateNavBar(pageNum) {
 
 // Page order map
 const PAGE_ORDER = [
-  33, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
   16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-  '29b', '29c', '29d', 30, 31, 32, 'jan'
+  '29b', '29c', '29d', 30, 31, 32, 33, 'jan'
 ];
 
-let pageHistory = [33];
+let pageHistory = [1];
 
 function getNextPage(curr) {
   const idx = PAGE_ORDER.indexOf(curr);
@@ -1457,7 +1457,7 @@ document.addEventListener('keydown', e => {
 
 // Init nav bar on load
 document.addEventListener('DOMContentLoaded', () => {
-  updateNavBar(33);
+  updateNavBar(1);
 });
 
 // ============================================================
