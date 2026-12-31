@@ -879,8 +879,8 @@ function ts_Letter(t,p) {
     letterStarted=true;
     const letter=document.getElementById('vdLetter');
     if(letter){
-      letter.style.display='flex';
-      // Start orchid overlay rain
+      letter.style.display='block';
+      letter.scrollTop=0;
       startOrchidOverlay();
       const textEl=document.getElementById('vdLetterText');
       if(textEl) typeVDLetter(textEl, LETTER_TEXT);
