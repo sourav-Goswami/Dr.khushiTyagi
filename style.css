@@ -113,7 +113,7 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 .card-page{
   position:relative;text-align:center;
   max-width:700px;width:100%;
-  padding:50px 32px 44px;
+  padding:50px 32px 80px;
   background:rgba(7,14,36,.75);
   border:1px solid rgba(93,164,245,.12);
   border-radius:32px;
@@ -329,7 +329,7 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 /* ============================================================
    FINAL
    ============================================================ */
-.final-page{position:relative;text-align:center;max-width:660px;width:100%;padding:60px 40px;overflow:hidden;margin:auto}
+.final-page{position:relative;text-align:center;max-width:660px;width:100%;padding:60px 40px 90px;overflow:hidden;margin:auto}
 .final-bg-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,15vw,14rem);font-weight:300;color:rgba(93,164,245,.03);pointer-events:none;user-select:none;letter-spacing:12px;white-space:nowrap}
 .final-content{position:relative;z-index:2;animation:pageEnter .9s ease both}
 .final-icon{font-size:4rem;display:block;margin-bottom:20px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(93,164,245,.6))}
@@ -353,7 +353,7 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 /* ============================================================
    12 MONTHS PAGE
    ============================================================ */
-.months-wrap{max-width:900px;width:100%;margin:auto;padding:20px 16px;animation:pageEnter .9s ease both}
+.months-wrap{max-width:900px;width:100%;margin:auto;padding:20px 16px 90px;animation:pageEnter .9s ease both}
 .months-header{text-align:center;margin-bottom:32px}
 .months-pre{font-size:.8rem;letter-spacing:3px;color:var(--orchid2);text-transform:uppercase;margin-bottom:10px}
 .months-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3rem);font-weight:300;color:var(--white);letter-spacing:4px;margin-bottom:12px;text-shadow:0 0 40px rgba(144,202,249,.4)}
