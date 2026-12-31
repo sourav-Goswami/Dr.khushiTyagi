@@ -1372,18 +1372,7 @@ function goTo(num) {
 }
 
 function updateNavBar(pageNum) {
-  const nav = document.getElementById('pageNavBar');
-  if (!nav) return;
-  nav.innerHTML = '';
-
-  // Back button — always (except first page)
-  if (pageNum !== 1) {
-    const backBtn = document.createElement('button');
-    backBtn.className = 'pnav-btn';
-    backBtn.textContent = '← Back';
-    backBtn.onclick = () => goBack();
-    nav.appendChild(backBtn);
-  }
+  // Nav bar not used — Back and Continue are inline per page
 }
 
 // Page order map
