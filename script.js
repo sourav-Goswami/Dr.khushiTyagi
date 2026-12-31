@@ -311,6 +311,277 @@ function runSketchAnimation() {
 }
 
 // ============================================================
+//  MONTHS COUNTDOWN & UNLOCK
+// ============================================================
+
+const UNLOCK_DATES = {
+  1:  new Date('2026-01-01T00:00:00'),
+  2:  new Date('2026-02-01T00:00:00'),
+  3:  new Date('2026-03-01T00:00:00'),
+  4:  new Date('2026-04-01T00:00:00'),
+  5:  new Date('2026-05-01T00:00:00'),
+  6:  new Date('2026-06-01T00:00:00'),
+  7:  new Date('2026-07-01T00:00:00'),
+  8:  new Date('2026-08-01T00:00:00'),
+  9:  new Date('2026-09-01T00:00:00'),
+  10: new Date('2026-10-01T00:00:00'),
+  11: new Date('2026-11-01T00:00:00'),
+  12: new Date('2026-12-01T00:00:00'),
+};
+
+function formatCountdown(ms) {
+  if (ms <= 0) return '00:00:00:00';
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+}
+
+function updateCountdowns() {
+  const now = new Date();
+  for (let i = 2; i <= 12; i++) {
+    const el  = document.getElementById('cd-' + i);
+    const box = document.getElementById('month-' + i);
+    if (!el || !box) continue;
+    const diff = UNLOCK_DATES[i] - now;
+    if (diff <= 0) {
+      box.classList.remove('locked');
+      box.classList.add('unlocked');
+      box.onclick = () => openMonth(i);
+      el.innerHTML = '';
+      if (!box.querySelector('.month-status')) {
+        const s = document.createElement('span');
+        s.className = 'month-status open';
+        s.textContent = 'Kholo 💙';
+        box.appendChild(s);
+      }
+      const lockEl = box.querySelector('.month-lock');
+      if (lockEl) lockEl.style.display = 'none';
+    } else {
+      el.textContent = formatCountdown(diff);
+    }
+  }
+}
+
+setInterval(updateCountdowns, 1000);
+updateCountdowns();
+
+function openMonth(num) {
+  if (num === 1) {
+    goTo('jan');
+    setTimeout(() => startVirtualDate(), 500);
+  }
+}
+
+// ============================================================
+//  VIRTUAL DATE SCENES
+// ============================================================
+const SCENES = {
+  1: `Aaj ki raat kuch khaas hai Khushi...\n\nSourav tumhare liye ek khaas duniya banaya hai\nJahan sirf tum ho aur woh\nAur yeh raat hamesha ke liye tumhari hai 💙\n\nTaiyaar ho? Chalte hain... 🌙`,
+  2: `Achanak aasmaan se Blue Orchid girne lagi...\n\nHazaaron neel rang ke phool\njaise aasmaan ne tumhare liye\nkhud ko sajaya ho 🪻✨\n\nSourav ne kaha —\nTumhe Blue Orchid pasand hai na\ntoh aaj yeh poori raat tumhari hai 🥺💙`,
+  3: `Ek bada sa rang-birangi aag wala balloon\ntumhara wait kar raha tha...\n\nSourav ne haath badhaya —\nChalogi mere saath upar?\n\nDono ne saath mein woh balloon udaya\naur poora sheher neeche dikh raha tha\naur tum ek doosre ke paas the 🎈🌙`,
+  4: `Villa 131, Shrishti Society...\n\nSourav Crossing Republic pahuncha\nAur Villa 131 ke saamne jaake\nhorn bajaya\n\nTum neeche aayi\nAur Sourav ne muskurate hue kaha —\nReady ho Doctor Sahiba?\nAaj ki raat alag hogi 🚗💙`,
+  5: `Hills ke top pe pahunche dono...\n\nNeeche poora sheher chamak raha tha\nUpar aasmaan mein taare the\nAur beech mein sirf tum dono the\n\nSourav ne kaha —\nYeh sab khoobsurat hai\npar is sab mein sabse khoobsurat\ntum ho Khushi 🥺⛰️✨`,
+  6: `12 bajne mein sirf kuch seconds bache the...\n\n5... 4... 3... 2... 1...\n\n🎆🎆🎆\n\nPoore sheher mein patakhe chale\nRoshni hi roshni thi har taraf\nAur Sourav ne tumhari taraf dekha\naur bas muskuraya 🥹💙`,
+  7: `Sourav ne aasmaan ki taraf ishaara kiya...\n\nAsam ki taraf\njahan roshan roshan aksharon mein likha tha —\n\nHAPPY NEW YEAR 2027 🎆\n\nDekho Khushi\nyeh saal tumhara hai\npoora ka poora 🥺`,
+  9: `Ek chhoti si jagah\ndono ke liye\ncandle light ke saath...\n\nDono ne khana khaya\nBaatein ki\nHanse\nAur woh raat hamesha ke liye\nyaadon mein bas gayi 🕯️🍽️🥹`,
+  10: `Villa 131 wapas...\n\nSourav ne car rokayi\nAur tumhe ghar tak chhodne se pehle\nbas itna kaha —`
+};
+
+const JANUARY_SCRIPT = `Khushi...\n\npurana Sourav usi saal me reh gaya\nye naya wala tumhare liye aaya hai ✨\n\nHappy New Year meri Khushi 🥺🎆❤️\n\nnaya saal aane se pehle\nmujhe apne dil ki ek baat tumhare dil tak pahunchaani hai\n\nmain khud ko sahi saabit karne nahi aaya hu aaj\nmain bas itna kehne aaya hu\ngalti meri thi\naur main use poore dil se maanta hu 🥺💔\n\ntumne kitni baar mera intezaar kiya hoga\nkitni baar tumne socha hoga\nbas wo meri baat sun le ek baar\nkitni baar tumne apna dard apne andar hi daba liya hoga\nkyunki sunne wala paas tha hi nahi 😔🫂\n\ntumhe mera waqt chahiye tha\nmaine tumhe intezaar diya\ntumhe mera saath chahiye tha\nmaine tumhe tanhai de di apne hote hue bhi\n\npar Khushi\nye sab maine kabhi jaan bujh ke nahi kiya\nmujhe sach me samajh hi nahi thi us waqt 🥺\n\ntum meri zindagi me aayi thi to sabse alag thi tum\nmaine pehli baar kisi ko dekha tha\njo jhooth ke saamne jhukti nahi thi\njo galat ko galat keh deti thi\nchahe saamne duniya hi kyun na khadi ho 🌸✨\n\ntum jaisi ladki meri zindagi me pehle aayi hi nahi thi\nto tumhe sambhalna mujhe aaya hi kahan tha\n\nphir dheere dheere bina bole\ntum mere andar basne lagi 🥺❤️\n\naaj sab kuch saaf hai mere saamne Khushi\nmeri duniya ka centre tum ho 🌸❤️\n\nab zindagi jitni baar mujhse poochegi kisko chunoge\nmain har baar bina soche tumhara naam lunga 🥺💕\n\nis purane saal ke saath\npurana Sourav bhi wahi khatam ho gaya hai\nwo wala jo sunta nahi tha\njo waqt nahi deta tha\njo tumhe samajhta nahi tha\nuse main wahi chhod aaya hu\nab wo laut ke nahi aayega 🌙💔➡️❤️\n\nye naya saal hai\naur iske saath tum ek naye Sourav se milogi ✨🌸\n\naur ye naya Sourav tumhe kabhi rone nahi dega\ntumhari aankh me aansu aane se pehle\nwo us wajah ko hi mita dega 🫂🥺\n\nbas meri ek choti si request hai tumse haath jod ke 🤲🥺\npurane Sourav ko bhula ke\nis naye Sourav ko ek mauka aur de do\n\nis naye saal ke saath tumhari zindagi me\nsirf khushiyan hi khushiyan aayengi 🌸🎆\n\nab bas ek baar muskura do meri Khushi 🥹🌸\nnaye saal ki pehli muskurahat\nnaye Sourav ke liye\n\nHappy New Year Khushi 💙🎆`;
+
+function startVirtualDate() {
+  currentScene = 1;
+  typeSceneText(1, SCENES[1]);
+}
+
+function typeSceneText(sceneNum, text) {
+  const el = document.getElementById('sceneText' + sceneNum);
+  if (!el) return;
+  el.innerHTML = '';
+  const lines = text.split('\n');
+  let i = 0, j = 0;
+  const container = document.createElement('div');
+  el.appendChild(container);
+
+  function type() {
+    if (i >= lines.length) return;
+    if (lines[i] === '') {
+      container.innerHTML += '<br/>';
+      i++; j = 0;
+      setTimeout(type, 60);
+      return;
+    }
+    if (j < lines[i].length) {
+      const old = container.querySelector('.tcursor');
+      if (old) old.remove();
+      container.innerHTML += lines[i][j];
+      const cur = document.createElement('span');
+      cur.className = 'tcursor';
+      cur.textContent = '|';
+      container.appendChild(cur);
+      j++;
+      setTimeout(type, 22);
+    } else {
+      const old = container.querySelector('.tcursor');
+      if (old) old.remove();
+      container.innerHTML += '<br/>';
+      i++; j = 0;
+      setTimeout(type, 80);
+    }
+  }
+  type();
+}
+
+function nextScene(num) {
+  document.querySelectorAll('.date-scene').forEach(s => s.classList.remove('active'));
+  const next = document.getElementById('scene-' + num);
+  if (!next) return;
+  next.classList.add('active');
+  currentScene = num;
+
+  if      (num === 2)  { createOrchidRain();  typeSceneText(2, SCENES[2]); }
+  else if (num === 3)  { animateBalloon();     typeSceneText(3, SCENES[3]); }
+  else if (num === 4)  { typeSceneText(4, SCENES[4]); }
+  else if (num === 5)  { createStarsScene();  typeSceneText(5, SCENES[5]); }
+  else if (num === 6)  { startFireworks();    typeSceneText(6, SCENES[6]); }
+  else if (num === 7)  { animateHNY();        typeSceneText(7, SCENES[7]); }
+  else if (num === 8)  { startScript(); }
+  else if (num === 9)  { typeSceneText(9, SCENES[9]); }
+  else if (num === 10) {
+    typeSceneText(10, SCENES[10]);
+    setTimeout(() => { document.getElementById('endingMsg').style.display = 'block'; }, 4000);
+  }
+}
+
+function createOrchidRain() {
+  const c = document.getElementById('orchidRain');
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'orchid-drop';
+    el.textContent = '🪻';
+    el.style.cssText = `left:${Math.random()*100}%;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s;font-size:${Math.random()*1.5+0.8}rem`;
+    c.appendChild(el);
+  }
+}
+
+function animateBalloon() {
+  const b = document.getElementById('balloon');
+  if (!b) return;
+  b.style.cssText = 'position:absolute;font-size:5rem;left:50%;transform:translateX(-50%);bottom:-100px;transition:bottom 3s ease;z-index:3;filter:drop-shadow(0 0 20px rgba(255,100,50,0.8))';
+  setTimeout(() => { b.style.bottom = '30%'; }, 100);
+}
+
+function createStarsScene() {
+  const c = document.getElementById('starsScene');
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'scene-star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*70}%;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;animation-delay:${Math.random()*3}s;animation-duration:${Math.random()*2+1}s`;
+    c.appendChild(s);
+  }
+}
+
+function startFireworks() {
+  const canvas = document.getElementById('fireworksCanvas');
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const particles = [];
+
+  function launchFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.6;
+    const colors = ['#5ba4f5','#8b6be8','#f0d890','#ff6b9d','#90caf9'];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    for (let i = 0; i < 60; i++) {
+      const angle = (Math.PI*2/60)*i;
+      const speed = Math.random()*4+2;
+      particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, alpha: 1, color, size: Math.random()*3+1 });
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0,5,16,0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.alpha -= 0.015;
+      if (p.alpha <= 0) { particles.splice(i, 1); return; }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+  launchFirework();
+  const iv = setInterval(launchFirework, 800);
+  setTimeout(() => clearInterval(iv), 10000);
+}
+
+function animateHNY() {
+  const el = document.getElementById('hnySky');
+  if (!el) return;
+  el.style.opacity = '0';
+  el.style.transition = 'opacity 2s ease';
+  setTimeout(() => { el.style.opacity = '1'; }, 500);
+}
+
+function startScript() {
+  const el = document.getElementById('scriptText');
+  if (!el) return;
+  el.innerHTML = '';
+  const lines = JANUARY_SCRIPT.split('\n');
+  let i = 0, j = 0;
+  const container = document.createElement('div');
+  el.appendChild(container);
+
+  function type() {
+    if (i >= lines.length) {
+      setTimeout(() => {
+        const btn = document.getElementById('scriptNextBtn');
+        if (btn) btn.style.display = 'inline-flex';
+      }, 1000);
+      return;
+    }
+    if (lines[i] === '') {
+      container.innerHTML += '<br/>';
+      i++; j = 0;
+      setTimeout(type, 60);
+      return;
+    }
+    if (j < lines[i].length) {
+      const old = container.querySelector('.tcursor');
+      if (old) old.remove();
+      container.innerHTML += lines[i][j];
+      const cur = document.createElement('span');
+      cur.className = 'tcursor';
+      cur.textContent = '|';
+      container.appendChild(cur);
+      j++;
+      setTimeout(type, 20);
+    } else {
+      const old = container.querySelector('.tcursor');
+      if (old) old.remove();
+      container.innerHTML += '<br/>';
+      i++; j = 0;
+      setTimeout(type, 60);
+    }
+  }
+  type();
+}
+
+// ============================================================
 //  PAGE NAVIGATION
 // ============================================================
 let currentPage = 1;
