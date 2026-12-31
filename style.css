@@ -335,11 +335,19 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 .vd-next:hover{background:rgba(45,107,191,.3);border-color:var(--blue4);transform:translateX(5px)}
 
 /* Letter overlay */
-.vd-letter{position:fixed;inset:0;z-index:20;background:rgba(4,9,26,.88);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-.vd-letter-inner{max-width:680px;width:100%;background:rgba(7,14,36,.8);border:1px solid rgba(93,164,245,.2);border-radius:28px;padding:40px 36px;box-shadow:0 0 80px rgba(45,107,191,.2)}
-.vd-letter-icon{font-size:3rem;text-align:center;margin-bottom:20px;animation:float 3s ease-in-out infinite}
-.vd-letter-text{font-family:'Cormorant Garamond',serif;font-size:clamp(.95rem,2vw,1.1rem);color:var(--white);line-height:2.1;white-space:pre-wrap;min-height:60px}
+.vd-letter{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.vd-letter-inner{position:relative;max-width:680px;width:100%;background:rgba(7,14,36,0.82);border:1px solid rgba(139,107,232,0.25);border-radius:28px;padding:40px 36px;box-shadow:0 0 80px rgba(139,107,232,0.2);margin:auto;z-index:2}
+.vd-letter-icon{font-size:3rem;text-align:center;margin-bottom:20px;animation:float 3s ease-in-out infinite;display:block}
+.vd-letter-text{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.2vw,1.15rem);color:var(--white);line-height:2.1;white-space:pre-wrap;min-height:60px}
 .vd-letter-text .tcursor{color:var(--blue4);animation:blink .7s ease-in-out infinite}
+/* Orchid rain on top of letter */
+.vd-orchid-overlay{position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}
+@keyframes orchidFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:0}
+  10%{opacity:0.7}
+  90%{opacity:0.5}
+  100%{transform:translateY(110vh) rotate(360deg);opacity:0}
+}
 
 /* Ending */
 .vd-ending{position:fixed;inset:0;z-index:30;background:rgba(4,9,26,.9);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:20px}

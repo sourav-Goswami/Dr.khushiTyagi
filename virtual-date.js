@@ -8,7 +8,101 @@ let VAF = null;
 let VT  = 0;
 
 // ── LETTER TEXT ───────────────────────────────────────────
-const LETTER_TEXT = `Khushi...\n\npurana Sourav usi saal me reh gaya\nye naya wala tumhare liye aaya hai ✨\n\nHappy New Year meri Khushi 🥺🎆❤️\n\nnaya saal aane se pehle\nmujhe apne dil ki ek baat\ntumhare dil tak pahunchaani hai\n\nmain khud ko sahi saabit karne nahi aaya\nmain bas itna kehne aaya hu\ngalti meri thi\naur main use poore dil se maanta hu 🥺💔\n\ntumne kitni baar mera intezaar kiya hoga\nkitni baar tumne socha hoga\nbas wo meri baat sun le ek baar\nkitni baar tumne apna dard\napne andar hi daba liya hoga\nkyunki sunne wala paas tha hi nahi 😔🫂\n\ntumhe mera waqt chahiye tha\nmaine tumhe intezaar diya\ntumhe mera saath chahiye tha\nmaine tumhe tanhai de di\napne hote hue bhi\n\npar Khushi\nye sab maine kabhi jaan bujh ke nahi kiya\nmujhe sach me samajh hi nahi thi us waqt 🥺\n\nphir dheere dheere bina bole\ntum mere andar basne lagi 🥺❤️\n\naaj sab kuch saaf hai mere saamne Khushi\nmeri duniya ka centre tum ho 🌸❤️\n\nab zindagi jitni baar mujhse poochegi\nkisko chunoge\nmain har baar bina soche\ntumhara naam lunga 🥺💕\n\nis purane saal ke saath\npurana Sourav bhi wahi khatam ho gaya hai\nwo wala jo sunta nahi tha\njo waqt nahi deta tha\njo tumhe samajhta nahi tha\nuse main wahi chhod aaya hu\nab wo laut ke nahi aayega 🌙💔➡️❤️\n\nye naya saal hai\naur iske saath tum ek naye Sourav se milogi ✨🌸\n\naur ye naya Sourav tumhe kabhi rone nahi dega\ntumhari aankh me aansu aane se pehle\nwo us wajah ko hi mita dega 🫂🥺\n\nbas meri ek choti si request hai\ntumse haath jod ke 🤲🥺\npurane Sourav ko bhula ke\nis naye Sourav ko ek mauka aur de do\n\nab bas ek baar muskura do meri Khushi 🥹🌸\nnaye saal ki pehli muskurahat\nnaye Sourav ke liye\n\nHappy New Year Khushi 💙🎆`;
+const LETTER_TEXT = `January 💌🌸
+purana Sourav usi saal me reh gaya, ye naya wala tumhare liye aaya hai ✨
+
+Happy New Year meri Khushi 🥺🎆❤️
+naya saal aane se pehle, mujhe apne dil ki ek baat tumhare dil tak pahunchaani hai
+main khud ko sahi saabit karne nahi aaya hu aaj
+main bas itna kehne aaya hu, galti meri thi, aur main use poore dil se maanta hu 🥺💔
+tumne kitni baar mera intezaar kiya hoga
+kitni baar tumne socha hoga, bas wo meri baat sun le ek baar
+kitni baar tumne apna dard apne andar hi daba liya hoga, kyunki sunne wala paas tha hi nahi 😔🫂
+tumhe mera waqt chahiye tha, maine tumhe intezaar diya
+tumhe mera saath chahiye tha, maine tumhe tanhai de di, apne hote hue bhi
+par Khushi, ye sab maine kabhi jaan bujh ke nahi kiya
+mujhe sach me samajh hi nahi thi us waqt 🥺
+tum meri zindagi me aayi thi to sabse alag thi tum
+maine pehli baar kisi ko dekha tha jo jhooth ke saamne jhukti nahi thi
+jo galat ko galat keh deti thi, chahe saamne duniya hi kyun na khadi ho 🌸✨
+tum jaisi ladki meri zindagi me pehle aayi hi nahi thi, to tumhe sambhalna mujhe aaya hi kahan tha
+phir dheere dheere, bina bole, tum mere andar basne lagi 🥺❤️
+mujhe khud pata nahi tha ki main tumse itna pyaar karne laga hu
+main andar se badal raha tha tumhare liye, har din thoda thoda
+par mere actions peeche reh gaye, wo badal hi nahi paaye waqt pe 💔
+dil tumhara ho gaya tha, par bartav purana wala reh gaya tha
+aur usi bartav ne tumhe baar baar toda hai
+phir dooriyan itni badh gayi humare beech
+ki kehne ko bohot kuch tha, par kehne ki jagah hi nahi bachi 🥺🌙
+baatein ruk gayi, par dard chalta raha
+aur jab tum door gayi, tab mujhe samajh aaya tum kya thi mere liye
+paas thi to kadar nahi hui, door gayi to saans lena mushkil ho gaya 💔🫂
+aaj sab kuch saaf hai mere saamne Khushi
+meri duniya ka centre tum ho 🌸❤️
+meri priority tum ho, mera waqt tumhara hai
+log aayenge, log jayenge, mujhe farak sirf tumse padta hai, sirf tumse
+ab zindagi jitni baar mujhse poochegi, kisko chunoge
+main har baar bina soche tumhara naam lunga 🥺💕
+tumhe kabhi hurt nahi karunga, kisi bhi tareeke se nahi
+har din tumhare saath khada rahunga, tumhari dhaal ban ke
+tum girogi to thaam lunga, tum haarogi to saath baith jaunga
+aur tum jeetogi to sabse aage khada hoke, sabse zor se taali main bajaunga 👏🥹🏆
+aur aaj ek baat tumse keh deta hu 🎆
+is purane saal ke saath, purana Sourav bhi wahi khatam ho gaya hai
+wo wala jo sunta nahi tha, jo waqt nahi deta tha, jo tumhe samajhta nahi tha
+use main wahi chhod aaya hu, ab wo laut ke nahi aayega 🌙💔➡️❤️
+ye naya saal hai, aur iske saath tum ek naye Sourav se milogi ✨🌸
+aur ye naya Sourav tumhe kabhi rone nahi dega
+tumhari aankh me aansu aane se pehle, wo us wajah ko hi mita dega
+aur agar kabhi aansu aa bhi gaya, to wo tumhe akela chhod ke nahi jayega
+wahi tumhare paas baith jayega, jab tak tumhari hasi wapas nahi aa jati 🫂🥺
+ye naya Sourav tumhari ek muskurahat ke liye kuch bhi kar jayega 🌸🥹
+tum has do, bas isiliye wo khud ko hasne ki wajah bana lega
+tum chup ho jao, to wo tumhe hasane ke liye pagal ban jayega
+kyunki uske liye tumhari ek smile, is duniya ki har khushi se badi hai ❤️✨
+ye naya Sourav hamesha tumhare saath khada milega tumhe 🫂
+jab sab tumhare saath honge tab bhi, jab koi tumhare saath nahi hoga tab bhi
+tum bas ek baar peeche mud ke dekhna, wo wahi khada hoga, chup chaap, sirf tumhare liye 🥺💕
+ye naya Sourav tumhari har baat maan lega 🌙🌸
+tum din ko raat kahogi, to wo keh dega haan raat hai
+duniya tumhe galat kahegi, to wo sabse pehle tumhari taraf khada hoga
+kyunki uske liye sahi galat baad me hai, pehle sirf tum ho ❤️🥺
+ye naya Sourav tumhe sunega, dil se sunega
+tum bolti rahogi, wo tumhe beech me nahi rokega
+wo tumhe waqt dega, tumhe wo khaas wala ehsaas dega
+jo purana Sourav tumhe dena bhool gaya tha 🫂💕✨
+bas meri ek choti si request hai tumse, haath jod ke 🤲🥺
+purane Sourav ko bhula ke, is naye Sourav ko ek mauka aur de do
+use ek baar phir se jaanne ki koshish karo
+is baar koi galti nahi hogi, ye mera waada hai tumse ❤️
+aane wala kal maine dekha nahi hai Khushi, mujhe nahi pata kal kya hoga
+par ek baat mujhe dil se pata hai 🥺✨
+tumhare kharab saal khatam ho chuke hain, tumhara bura waqt beet chuka hai
+ab tumhari zindagi me sirf accha hoga, ek ke baad ek accha hoga 🌸💕
+tumhe shikayat rehti hai na Bhagwan se
+ki mere saath hi aisa kyun hota hai, har baar mere saath hi kyun 🥺💔
+to ab tum khud dekhogi Khushi
+Bhagwan tumhe tod nahi raha tha, wo tumhe bana raha tha
+wo tumhe un sab khushiyon ke liye taiyaar kar raha tha, jo ab tumhe milne wali hain ✨🌙
+jo tumne saha hai, wo bekaar nahi jayega
+jin raaton me tum royi ho, unka badla tumhe hasi me milega 🥹🌸
+jo dard tumne chup reh ke jhela hai, uska badla tumhe sukoon me milega
+aur jo sapne tumne darr darr ke dekhe hain, wo ab tumhari aankhon ke saamne sach honge ❤️✨
+ye main isiliye nahi keh raha ki main rahunga to sab hoga
+ye main isiliye keh raha hu kyunki tum usi ke liye bani ho 🥺🏆
+tum me himmat hai, tum me sach hai, tum me wo aag hai jo sabko nahi milti
+tum sab achieve karogi, tumhe bohot success milegi
+tumhe AIIA bhi milega, wo din bhi aayega jiska sapna tumne dil me chhupa ke rakha hai 🌸🥹
+aur us din, is website ka jo blank page hai na, wo main likhunga tumhare liye 💌
+us din main likhunga, dekha Khushi, maine kaha tha na
+Bhagwan tumhe usi din ke liye taiyaar kar raha tha ❤️✨
+is naye saal ke saath tumhari zindagi me sirf khushiyan hi khushiyan aayengi 🌸🎆
+ye meri dua hai tumhare liye, dil ki gehrai se
+aaj ke baad tumhari aankhon me aansu nahi hoga
+hoga to sirf khushi ka hoga, dard ka kabhi nahi 🥺💕
+ab bas ek baar muskura do meri Khushi 🥹🌸
+naye saal ki pehli muskurahat, naye Sourav ke liye
+wahi muskurahat, jiske liye purana Sourav khatam ho gaya, aur naya wala tumhare liye paida ho gaya 🫂❤️🎆`;
 
 // ── INIT ─────────────────────────────────────────────────
 function startVirtualDate() {
@@ -786,9 +880,32 @@ function ts_Letter(t,p) {
     const letter=document.getElementById('vdLetter');
     if(letter){
       letter.style.display='flex';
+      // Start orchid overlay rain
+      startOrchidOverlay();
       const textEl=document.getElementById('vdLetterText');
       if(textEl) typeVDLetter(textEl, LETTER_TEXT);
     }
+  }
+}
+
+function startOrchidOverlay(){
+  const container=document.getElementById('vdOrchidOverlay');
+  if(!container) return;
+  container.innerHTML='';
+  // Create CSS orchids that fall
+  for(let i=0;i<35;i++){
+    const el=document.createElement('div');
+    el.style.cssText=`
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:-40px;
+      font-size:${Math.random()*1.4+0.8}rem;
+      animation:orchidFall ${Math.random()*6+5}s linear ${Math.random()*8}s infinite;
+      pointer-events:none;
+      opacity:0.7;
+    `;
+    el.textContent='🪻';
+    container.appendChild(el);
   }
 }
 
