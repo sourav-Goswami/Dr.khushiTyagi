@@ -1377,7 +1377,7 @@ function updateNavBar(pageNum) {
   nav.innerHTML = '';
 
   // Back button — always (except first page)
-  if (pageNum !== 33) {
+  if (pageNum !== 1) {
     const backBtn = document.createElement('button');
     backBtn.className = 'pnav-btn';
     backBtn.textContent = '← Back';
@@ -1388,8 +1388,8 @@ function updateNavBar(pageNum) {
 
 // Page order map
 const PAGE_ORDER = [
-  1, 33, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-  16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+  1, 2, 3, 33, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15,
+  16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 9, 29,
   '29b', '29c', '29d', 30, 31, 32
 ];
 
@@ -1399,6 +1399,11 @@ function getNextPage(curr) {
   const idx = PAGE_ORDER.indexOf(curr);
   if (idx === -1 || idx >= PAGE_ORDER.length - 1) return null;
   return PAGE_ORDER[idx + 1];
+}
+
+function goNextPage() {
+  const next = getNextPage(currentPage);
+  if (next !== null) goTo(next);
 }
 
 function goBack() {
