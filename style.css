@@ -23,17 +23,21 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
    PAGES
    ============================================================ */
 .page{
-  position:fixed;inset:0;z-index:10;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-start;
-  opacity:0;pointer-events:none;
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  z-index:10;
+  display:block;
+  opacity:0;
+  pointer-events:none;
   transition:opacity 1s cubic-bezier(.4,0,.2,1);
-  overflow-y:auto;overflow-x:hidden;
-  padding:20px 16px 80px;
+  overflow-y:auto;
+  overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;
+  padding:20px 16px 80px;
 }
-.page.active{opacity:1;pointer-events:all}
+.page.active{
+  opacity:1;
+  pointer-events:all;
+}
 
 /* ── PAGE NAV BAR (bottom) ── */
 .page-nav{
@@ -566,13 +570,57 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 /* ============================================================
    RESPONSIVE
    ============================================================ */
-@media(max-width:600px){
+/* ============================================================
+   RESPONSIVE — Mobile / Tablet / Desktop
+   ============================================================ */
+
+/* All screens — base fluid rules */
+.card-page,.shayari-page,.loyalty-page,.support-page,.sorry-page,.promise-page,.dream-page,.adore-page,.story-page,.funny-page{
+  width:100%;
+  max-width:700px;
+  margin:0 auto;
+}
+
+.form-wrapper{
+  width:100%;
+  max-width:700px;
+  margin:0 auto;
+}
+
+/* Tablet */
+@media(max-width:768px){
+  .adore-grid,.dream-grid{grid-template-columns:1fr 1fr}
+  .funny-cards{grid-template-columns:1fr 1fr}
+  .months-grid{grid-template-columns:repeat(3,1fr)}
+  .card-page,.shayari-page,.form-wrapper{padding:40px 24px 36px;border-radius:24px}
+  .loyalty-grid{grid-template-columns:1fr 1fr}
+  .video-grid{grid-template-columns:1fr 1fr}
+  .hero-content{padding:0 20px}
+  .hero-typewriter{font-size:1rem}
+}
+
+/* Mobile */
+@media(max-width:500px){
   .adore-grid,.dream-grid,.funny-cards,.loyalty-grid{grid-template-columns:1fr}
   .months-grid{grid-template-columns:repeat(2,1fr)}
-  .card-page,.shayari-page,.form-wrapper{padding:44px 20px 36px;border-radius:24px}
-  .ready-wrap{padding:36px 20px}
-  .bridge-page,.final-page{padding:40px 20px}
-  .hero-content{padding:0 18px}
-  .hero-typewriter{font-size:.92rem}
-  .hero-next-btn{right:16px;bottom:20px}
+  .card-page,.shayari-page,.form-wrapper{padding:28px 16px 28px;border-radius:18px}
+  .ready-wrap{padding:28px 16px}
+  .bridge-page,.final-page{padding:28px 16px}
+  .hero-content{padding:0 14px}
+  .hero-typewriter{font-size:.88rem;line-height:1.8}
+  .hero-next-btn{right:12px;bottom:16px;padding:10px 20px;font-size:.78rem}
+  .card-heading{font-size:1.4rem}
+  .card-body p{font-size:.88rem}
+  .video-grid{grid-template-columns:1fr}
+  .video-item:last-child:nth-child(odd){grid-column:span 1}
+  .months-wrap{padding:16px 12px}
+  .month-box{padding:14px 10px}
+  .month-num{font-size:1.6rem}
+  .month-name{font-size:.72rem}
+  .month-emoji{font-size:1.3rem}
+  .vd-letter-inner{padding:20px 16px 28px}
+  .vd-letter-text{font-size:.88rem;line-height:1.9}
+  .fgroup label{font-size:.82rem}
+  .fgroup input,.fgroup textarea{font-size:.88rem;padding:10px 14px}
 }
+
