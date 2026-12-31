@@ -384,210 +384,951 @@ function openMonth(num) {
 }
 
 // ============================================================
-//  VIRTUAL DATE SCENES
+//  VIRTUAL DATE — CINEMATIC CANVAS ENGINE
 // ============================================================
-const SCENES = {
-  1: `Aaj ki raat kuch khaas hai Khushi...\n\nSourav tumhare liye ek khaas duniya banaya hai\nJahan sirf tum ho aur woh\nAur yeh raat hamesha ke liye tumhari hai 💙\n\nTaiyaar ho? Chalte hain... 🌙`,
-  2: `Achanak aasmaan se Blue Orchid girne lagi...\n\nHazaaron neel rang ke phool\njaise aasmaan ne tumhare liye\nkhud ko sajaya ho 🪻✨\n\nSourav ne kaha —\nTumhe Blue Orchid pasand hai na\ntoh aaj yeh poori raat tumhari hai 🥺💙`,
-  3: `Ek bada sa rang-birangi aag wala balloon\ntumhara wait kar raha tha...\n\nSourav ne haath badhaya —\nChalogi mere saath upar?\n\nDono ne saath mein woh balloon udaya\naur poora sheher neeche dikh raha tha\naur tum ek doosre ke paas the 🎈🌙`,
-  4: `Villa 131, Shrishti Society...\n\nSourav Crossing Republic pahuncha\nAur Villa 131 ke saamne jaake\nhorn bajaya\n\nTum neeche aayi\nAur Sourav ne muskurate hue kaha —\nReady ho Doctor Sahiba?\nAaj ki raat alag hogi 🚗💙`,
-  5: `Hills ke top pe pahunche dono...\n\nNeeche poora sheher chamak raha tha\nUpar aasmaan mein taare the\nAur beech mein sirf tum dono the\n\nSourav ne kaha —\nYeh sab khoobsurat hai\npar is sab mein sabse khoobsurat\ntum ho Khushi 🥺⛰️✨`,
-  6: `12 bajne mein sirf kuch seconds bache the...\n\n5... 4... 3... 2... 1...\n\n🎆🎆🎆\n\nPoore sheher mein patakhe chale\nRoshni hi roshni thi har taraf\nAur Sourav ne tumhari taraf dekha\naur bas muskuraya 🥹💙`,
-  7: `Sourav ne aasmaan ki taraf ishaara kiya...\n\nAsam ki taraf\njahan roshan roshan aksharon mein likha tha —\n\nHAPPY NEW YEAR 2027 🎆\n\nDekho Khushi\nyeh saal tumhara hai\npoora ka poora 🥺`,
-  9: `Ek chhoti si jagah\ndono ke liye\ncandle light ke saath...\n\nDono ne khana khaya\nBaatein ki\nHanse\nAur woh raat hamesha ke liye\nyaadon mein bas gayi 🕯️🍽️🥹`,
-  10: `Villa 131 wapas...\n\nSourav ne car rokayi\nAur tumhe ghar tak chhodne se pehle\nbas itna kaha —`
-};
 
-const JANUARY_SCRIPT = `Khushi...\n\npurana Sourav usi saal me reh gaya\nye naya wala tumhare liye aaya hai ✨\n\nHappy New Year meri Khushi 🥺🎆❤️\n\nnaya saal aane se pehle\nmujhe apne dil ki ek baat tumhare dil tak pahunchaani hai\n\nmain khud ko sahi saabit karne nahi aaya hu aaj\nmain bas itna kehne aaya hu\ngalti meri thi\naur main use poore dil se maanta hu 🥺💔\n\ntumne kitni baar mera intezaar kiya hoga\nkitni baar tumne socha hoga\nbas wo meri baat sun le ek baar\nkitni baar tumne apna dard apne andar hi daba liya hoga\nkyunki sunne wala paas tha hi nahi 😔🫂\n\ntumhe mera waqt chahiye tha\nmaine tumhe intezaar diya\ntumhe mera saath chahiye tha\nmaine tumhe tanhai de di apne hote hue bhi\n\npar Khushi\nye sab maine kabhi jaan bujh ke nahi kiya\nmujhe sach me samajh hi nahi thi us waqt 🥺\n\ntum meri zindagi me aayi thi to sabse alag thi tum\nmaine pehli baar kisi ko dekha tha\njo jhooth ke saamne jhukti nahi thi\njo galat ko galat keh deti thi\nchahe saamne duniya hi kyun na khadi ho 🌸✨\n\ntum jaisi ladki meri zindagi me pehle aayi hi nahi thi\nto tumhe sambhalna mujhe aaya hi kahan tha\n\nphir dheere dheere bina bole\ntum mere andar basne lagi 🥺❤️\n\naaj sab kuch saaf hai mere saamne Khushi\nmeri duniya ka centre tum ho 🌸❤️\n\nab zindagi jitni baar mujhse poochegi kisko chunoge\nmain har baar bina soche tumhara naam lunga 🥺💕\n\nis purane saal ke saath\npurana Sourav bhi wahi khatam ho gaya hai\nwo wala jo sunta nahi tha\njo waqt nahi deta tha\njo tumhe samajhta nahi tha\nuse main wahi chhod aaya hu\nab wo laut ke nahi aayega 🌙💔➡️❤️\n\nye naya saal hai\naur iske saath tum ek naye Sourav se milogi ✨🌸\n\naur ye naya Sourav tumhe kabhi rone nahi dega\ntumhari aankh me aansu aane se pehle\nwo us wajah ko hi mita dega 🫂🥺\n\nbas meri ek choti si request hai tumse haath jod ke 🤲🥺\npurane Sourav ko bhula ke\nis naye Sourav ko ek mauka aur de do\n\nis naye saal ke saath tumhari zindagi me\nsirf khushiyan hi khushiyan aayengi 🌸🎆\n\nab bas ek baar muskura do meri Khushi 🥹🌸\nnaye saal ki pehli muskurahat\nnaye Sourav ke liye\n\nHappy New Year Khushi 💙🎆`;
+let vdCanvas, vdCtx, vdW, vdH;
+let vdScene = 0;
+let vdAnimFrame = null;
+let vdParticles = [];
+let vdObjects   = [];
+
+const VD_SCENES = [
+  { id:1,  label:'🕛 31 December — Raat 11:58 PM',          draw: drawScene_Intro },
+  { id:2,  label:'🌸 Blue Orchid ki Baarish',               draw: drawScene_Orchid },
+  { id:3,  label:'🎈 Hot Air Balloon Ride',                  draw: drawScene_Balloon },
+  { id:4,  label:'🚗 Villa 131 — Pickup',                   draw: drawScene_Car },
+  { id:5,  label:'⛰️ Hills ka Top — Poora Sheher Neeche',   draw: drawScene_Hills },
+  { id:6,  label:'🎆 12 Baj Gaye — Happy New Year!',        draw: drawScene_Fireworks },
+  { id:7,  label:'✨ Happy New Year 2027',                   draw: drawScene_HNY },
+  { id:8,  label:'💌 Sourav ne kuch kehna hai...',          draw: drawScene_Letter },
+  { id:9,  label:'🕯️ Candle Light Dinner',                  draw: drawScene_Dinner },
+  { id:10, label:'🌙 Ghar Wapas — Villa 131',               draw: drawScene_End },
+];
 
 function startVirtualDate() {
-  currentScene = 1;
-  typeSceneText(1, SCENES[1]);
+  vdCanvas = document.getElementById('sceneCanvas');
+  if (!vdCanvas) return;
+  vdW = vdCanvas.width  = window.innerWidth;
+  vdH = vdCanvas.height = window.innerHeight;
+  vdCtx = vdCanvas.getContext('2d');
+  vdScene = 0;
+  window.addEventListener('resize', () => {
+    vdW = vdCanvas.width  = window.innerWidth;
+    vdH = vdCanvas.height = window.innerHeight;
+  });
+  showVDScene(0);
 }
 
-function typeSceneText(sceneNum, text) {
-  const el = document.getElementById('sceneText' + sceneNum);
-  if (!el) return;
-  el.innerHTML = '';
-  const lines = text.split('\n');
-  let i = 0, j = 0;
-  const container = document.createElement('div');
-  el.appendChild(container);
+function showVDScene(idx) {
+  vdScene = idx;
+  vdParticles = [];
+  vdObjects   = [];
+  if (vdAnimFrame) cancelAnimationFrame(vdAnimFrame);
 
-  function type() {
-    if (i >= lines.length) return;
-    if (lines[i] === '') {
-      container.innerHTML += '<br/>';
-      i++; j = 0;
-      setTimeout(type, 60);
-      return;
-    }
-    if (j < lines[i].length) {
-      const old = container.querySelector('.tcursor');
-      if (old) old.remove();
-      container.innerHTML += lines[i][j];
-      const cur = document.createElement('span');
-      cur.className = 'tcursor';
-      cur.textContent = '|';
-      container.appendChild(cur);
-      j++;
-      setTimeout(type, 22);
-    } else {
-      const old = container.querySelector('.tcursor');
-      if (old) old.remove();
-      container.innerHTML += '<br/>';
-      i++; j = 0;
-      setTimeout(type, 80);
-    }
+  const scene = VD_SCENES[idx];
+  if (!scene) return;
+
+  // Label
+  const lbl = document.getElementById('vdLabel');
+  if (lbl) { lbl.textContent = scene.label; lbl.style.opacity = '0'; setTimeout(()=>lbl.style.opacity='1', 100); }
+
+  // Hide letter, ending
+  const letter  = document.getElementById('vdLetter');
+  const ending  = document.getElementById('vdEnding');
+  if (letter) letter.style.display = 'none';
+  if (ending) ending.style.display = 'none';
+
+  // Hide next btn
+  setVDNext(false);
+
+  // Run draw
+  scene.draw();
+
+  // Show next btn after 3s (except letter scene)
+  if (idx !== 7) setTimeout(() => setVDNext(true), 3500);
+}
+
+function advanceScene() {
+  if (vdScene < VD_SCENES.length - 1) showVDScene(vdScene + 1);
+}
+
+function setVDNext(show) {
+  const btn = document.getElementById('vdNext');
+  if (!btn) return;
+  btn.style.opacity       = show ? '1' : '0';
+  btn.style.pointerEvents = show ? 'all' : 'none';
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function rnd(a, b) { return a + Math.random() * (b - a); }
+
+function drawStar(x, y, r, alpha) {
+  const g = vdCtx.createRadialGradient(x, y, 0, x, y, r * 3);
+  g.addColorStop(0,   `rgba(255,255,255,${alpha})`);
+  g.addColorStop(0.4, `rgba(180,210,255,${alpha * 0.4})`);
+  g.addColorStop(1,   'transparent');
+  vdCtx.fillStyle = g;
+  vdCtx.beginPath();
+  vdCtx.arc(x, y, r * 3, 0, Math.PI * 2);
+  vdCtx.fill();
+}
+
+function buildStarfield(count) {
+  const arr = [];
+  for (let i = 0; i < count; i++) arr.push({ x: rnd(0,vdW), y: rnd(0,vdH*0.75), r: rnd(0.3,1.6), a: Math.random(), da: rnd(0.003,0.01)*(Math.random()<0.5?1:-1) });
+  return arr;
+}
+
+function drawNightSky(topColor='#000510', bottomColor='#04091a') {
+  const g = vdCtx.createLinearGradient(0,0,0,vdH);
+  g.addColorStop(0, topColor);
+  g.addColorStop(1, bottomColor);
+  vdCtx.fillStyle = g;
+  vdCtx.fillRect(0, 0, vdW, vdH);
+}
+
+// ─── SCENE 1: INTRO ──────────────────────────────────────
+function drawScene_Intro() {
+  const stars  = buildStarfield(200);
+  const meteors = [];
+  let   t = 0;
+
+  // Shooting stars
+  function spawnMeteor() {
+    meteors.push({ x: rnd(vdW*0.3,vdW), y: rnd(0,vdH*0.3), vx: rnd(-8,-4), vy: rnd(3,6), len: rnd(60,120), alpha: 1 });
   }
-  type();
-}
+  spawnMeteor();
 
-function nextScene(num) {
-  document.querySelectorAll('.date-scene').forEach(s => s.classList.remove('active'));
-  const next = document.getElementById('scene-' + num);
-  if (!next) return;
-  next.classList.add('active');
-  currentScene = num;
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
 
-  if      (num === 2)  { createOrchidRain();  typeSceneText(2, SCENES[2]); }
-  else if (num === 3)  { animateBalloon();     typeSceneText(3, SCENES[3]); }
-  else if (num === 4)  { typeSceneText(4, SCENES[4]); }
-  else if (num === 5)  { createStarsScene();  typeSceneText(5, SCENES[5]); }
-  else if (num === 6)  { startFireworks();    typeSceneText(6, SCENES[6]); }
-  else if (num === 7)  { animateHNY();        typeSceneText(7, SCENES[7]); }
-  else if (num === 8)  { startScript(); }
-  else if (num === 9)  { typeSceneText(9, SCENES[9]); }
-  else if (num === 10) {
-    typeSceneText(10, SCENES[10]);
-    setTimeout(() => { document.getElementById('endingMsg').style.display = 'block'; }, 4000);
-  }
-}
+    drawNightSky('#000510', '#04091a');
 
-function createOrchidRain() {
-  const c = document.getElementById('orchidRain');
-  if (!c) return;
-  c.innerHTML = '';
-  for (let i = 0; i < 30; i++) {
-    const el = document.createElement('div');
-    el.className = 'orchid-drop';
-    el.textContent = '🪻';
-    el.style.cssText = `left:${Math.random()*100}%;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s;font-size:${Math.random()*1.5+0.8}rem`;
-    c.appendChild(el);
-  }
-}
-
-function animateBalloon() {
-  const b = document.getElementById('balloon');
-  if (!b) return;
-  b.style.cssText = 'position:absolute;font-size:5rem;left:50%;transform:translateX(-50%);bottom:-100px;transition:bottom 3s ease;z-index:3;filter:drop-shadow(0 0 20px rgba(255,100,50,0.8))';
-  setTimeout(() => { b.style.bottom = '30%'; }, 100);
-}
-
-function createStarsScene() {
-  const c = document.getElementById('starsScene');
-  if (!c) return;
-  c.innerHTML = '';
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement('div');
-    s.className = 'scene-star';
-    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*70}%;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;animation-delay:${Math.random()*3}s;animation-duration:${Math.random()*2+1}s`;
-    c.appendChild(s);
-  }
-}
-
-function startFireworks() {
-  const canvas = document.getElementById('fireworksCanvas');
-  if (!canvas) return;
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  const ctx = canvas.getContext('2d');
-  const particles = [];
-
-  function launchFirework() {
-    const x = Math.random() * canvas.width;
-    const y = Math.random() * canvas.height * 0.6;
-    const colors = ['#5ba4f5','#8b6be8','#f0d890','#ff6b9d','#90caf9'];
-    const color = colors[Math.floor(Math.random()*colors.length)];
-    for (let i = 0; i < 60; i++) {
-      const angle = (Math.PI*2/60)*i;
-      const speed = Math.random()*4+2;
-      particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, alpha: 1, color, size: Math.random()*3+1 });
-    }
-  }
-
-  function draw() {
-    ctx.fillStyle = 'rgba(0,5,16,0.15)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    particles.forEach((p, i) => {
-      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.alpha -= 0.015;
-      if (p.alpha <= 0) { particles.splice(i, 1); return; }
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-      ctx.fill();
+    // Stars
+    stars.forEach(s => {
+      s.a += s.da;
+      if (s.a > 1 || s.a < 0.05) s.da *= -1;
+      drawStar(s.x, s.y, s.r, s.a);
     });
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(draw);
+
+    // Moon
+    const mx = vdW * 0.78, my = vdH * 0.18;
+    const mg = vdCtx.createRadialGradient(mx-5, my-5, 0, mx, my, 55);
+    mg.addColorStop(0,   'rgba(255,255,220,0.95)');
+    mg.addColorStop(0.6, 'rgba(255,240,180,0.6)');
+    mg.addColorStop(1,   'transparent');
+    vdCtx.fillStyle = mg;
+    vdCtx.beginPath(); vdCtx.arc(mx, my, 55, 0, Math.PI*2); vdCtx.fill();
+
+    // Moon glow
+    const mg2 = vdCtx.createRadialGradient(mx, my, 0, mx, my, 120);
+    mg2.addColorStop(0,   'rgba(255,240,180,0.15)');
+    mg2.addColorStop(1,   'transparent');
+    vdCtx.fillStyle = mg2;
+    vdCtx.beginPath(); vdCtx.arc(mx, my, 120, 0, Math.PI*2); vdCtx.fill();
+
+    // City silhouette
+    drawCity(0.35);
+
+    // Meteors
+    if (t % 90 === 0) spawnMeteor();
+    meteors.forEach((m, i) => {
+      vdCtx.strokeStyle = `rgba(255,255,255,${m.alpha})`;
+      vdCtx.lineWidth = 2;
+      vdCtx.beginPath();
+      vdCtx.moveTo(m.x, m.y);
+      vdCtx.lineTo(m.x - m.vx * (m.len/8), m.y - m.vy * (m.len/8));
+      vdCtx.stroke();
+      m.x += m.vx; m.y += m.vy; m.alpha -= 0.015;
+      if (m.alpha <= 0) meteors.splice(i, 1);
+    });
+
+    // Title text
+    vdCtx.globalAlpha = Math.min(1, t/80);
+    vdCtx.font = `300 ${vdW < 500 ? 22 : 32}px Cormorant Garamond`;
+    vdCtx.fillStyle = '#aed6f1';
+    vdCtx.textAlign = 'center';
+    vdCtx.fillText('31 December', vdW/2, vdH*0.38);
+    vdCtx.font = `300 ${vdW < 500 ? 16 : 22}px Raleway`;
+    vdCtx.fillStyle = '#6a92c8';
+    vdCtx.fillText('Raat 11:58 PM — Crossing Republic', vdW/2, vdH*0.38 + 44);
+    vdCtx.globalAlpha = 1;
+  }
+  loop();
+}
+
+// City skyline helper
+function drawCity(opacity=1) {
+  vdCtx.globalAlpha = opacity;
+  vdCtx.fillStyle = '#06091a';
+
+  const buildings = [
+    {x:0,    w:80,  h:120}, {x:70,   w:60,  h:180}, {x:120,  w:90,  h:140},
+    {x:200,  w:70,  h:200}, {x:260,  w:100, h:160}, {x:350,  w:80,  h:220},
+    {x:420,  w:60,  h:170}, {x:470,  w:110, h:190}, {x:570,  w:80,  h:150},
+    {x:640,  w:90,  h:210}, {x:720,  w:70,  h:170}, {x:780,  w:100, h:230},
+    {x:870,  w:80,  h:180}, {x:940,  w:120, h:200}, {x:1050, w:70,  h:160},
+    {x:1110, w:90,  h:190}, {x:1190, w:80,  h:220}, {x:1260, w:100, h:170},
+    {x:1350, w:70,  h:200}, {x:1410, w:90,  h:150}, {x:1490, w:80,  h:180},
+  ];
+
+  buildings.forEach(b => {
+    const scale = vdW / 1500;
+    const bx = b.x * scale;
+    const bw = b.w * scale;
+    const bh = b.h * (vdH / 600);
+    vdCtx.fillRect(bx, vdH - bh, bw, bh);
+
+    // Windows
+    vdCtx.fillStyle = 'rgba(255,220,100,0.6)';
+    for (let wy = vdH - bh + 10; wy < vdH - 10; wy += 18) {
+      for (let wx = bx + 6; wx < bx + bw - 6; wx += 14) {
+        if (Math.random() > 0.4) vdCtx.fillRect(wx, wy, 6, 8);
+      }
+    }
+    vdCtx.fillStyle = '#06091a';
+  });
+  vdCtx.globalAlpha = 1;
+}
+
+// ─── SCENE 2: BLUE ORCHID RAIN ───────────────────────────
+function drawScene_Orchid() {
+  const stars   = buildStarfield(150);
+  const orchids = [];
+  let t = 0;
+
+  for (let i = 0; i < 50; i++) {
+    orchids.push({
+      x: rnd(0, vdW), y: rnd(-200, 0),
+      vy: rnd(1.5, 4), vx: rnd(-0.8, 0.8),
+      rot: rnd(0, Math.PI*2), rotV: rnd(-0.03, 0.03),
+      size: rnd(18, 38), alpha: rnd(0.6, 1),
+      emoji: '🪻'
+    });
   }
 
-  draw();
-  launchFirework();
-  const iv = setInterval(launchFirework, 800);
-  setTimeout(() => clearInterval(iv), 10000);
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
+
+    // Purple night sky
+    const g = vdCtx.createLinearGradient(0,0,0,vdH);
+    g.addColorStop(0, '#0d0022'); g.addColorStop(1, '#1a0a3e');
+    vdCtx.fillStyle = g; vdCtx.fillRect(0,0,vdW,vdH);
+
+    stars.forEach(s => {
+      s.a += s.da; if(s.a>1||s.a<0) s.da*=-1;
+      drawStar(s.x, s.y, s.r, s.a * 0.6);
+    });
+
+    // Glow at bottom
+    const bg = vdCtx.createRadialGradient(vdW/2, vdH, 0, vdW/2, vdH, vdH*0.6);
+    bg.addColorStop(0, 'rgba(139,107,232,0.2)');
+    bg.addColorStop(1, 'transparent');
+    vdCtx.fillStyle = bg; vdCtx.fillRect(0,0,vdW,vdH);
+
+    // Orchids
+    orchids.forEach(o => {
+      o.y += o.vy; o.x += o.vx; o.rot += o.rotV;
+      if (o.y > vdH + 50) { o.y = -40; o.x = rnd(0, vdW); }
+
+      vdCtx.save();
+      vdCtx.globalAlpha = o.alpha;
+      vdCtx.translate(o.x, o.y);
+      vdCtx.rotate(o.rot);
+      vdCtx.font = `${o.size}px serif`;
+      vdCtx.textAlign = 'center';
+      vdCtx.fillText(o.emoji, 0, 0);
+      vdCtx.restore();
+    });
+
+    // Spawn new
+    if (t % 20 === 0 && orchids.length < 80) {
+      orchids.push({ x:rnd(0,vdW), y:-30, vy:rnd(1.5,4), vx:rnd(-0.8,0.8), rot:0, rotV:rnd(-0.03,0.03), size:rnd(18,38), alpha:rnd(0.6,1), emoji:'🪻' });
+    }
+
+    // Text
+    vdCtx.globalAlpha = Math.min(1, t/60);
+    vdCtx.font = `300 ${vdW < 500 ? 24:36}px Cormorant Garamond`;
+    vdCtx.fillStyle = '#c3aef0';
+    vdCtx.textAlign = 'center';
+    vdCtx.fillText('Blue Orchid ki Baarish', vdW/2, vdH*0.15);
+    vdCtx.font = `300 ${vdW<500?14:18}px Raleway`;
+    vdCtx.fillStyle = '#8b6be8';
+    vdCtx.fillText('Sirf tumhare liye... 🪻💙', vdW/2, vdH*0.15+36);
+    vdCtx.globalAlpha = 1;
+  }
+  loop();
 }
 
-function animateHNY() {
-  const el = document.getElementById('hnySky');
-  if (!el) return;
-  el.style.opacity = '0';
-  el.style.transition = 'opacity 2s ease';
-  setTimeout(() => { el.style.opacity = '1'; }, 500);
+// ─── SCENE 3: HOT AIR BALLOON ────────────────────────────
+function drawScene_Balloon() {
+  const stars = buildStarfield(180);
+  let balloonY = vdH + 100;
+  let targetY  = vdH * 0.25;
+  let t = 0;
+  let sway = 0;
+  const flameParticles = [];
+
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
+    sway = Math.sin(t * 0.02) * 8;
+    if (balloonY > targetY) balloonY -= 1.8;
+
+    drawNightSky('#000510', '#0a0a2e');
+
+    // Stars
+    stars.forEach(s => {
+      s.a += s.da; if(s.a>1||s.a<0.05) s.da*=-1;
+      drawStar(s.x, s.y, s.r, s.a);
+    });
+
+    // City far below
+    vdCtx.save();
+    vdCtx.globalAlpha = 0.5;
+    drawCity(1);
+    vdCtx.restore();
+
+    // Balloon center
+    const bx = vdW / 2 + sway;
+    const by = balloonY;
+
+    // Rope
+    vdCtx.strokeStyle = 'rgba(200,180,120,0.8)';
+    vdCtx.lineWidth = 2;
+    vdCtx.beginPath(); vdCtx.moveTo(bx - 40, by + 90); vdCtx.lineTo(bx - 40, by + 150); vdCtx.stroke();
+    vdCtx.beginPath(); vdCtx.moveTo(bx + 40, by + 90); vdCtx.lineTo(bx + 40, by + 150); vdCtx.stroke();
+
+    // Basket
+    vdCtx.fillStyle = '#5a3a1a';
+    vdCtx.fillRect(bx - 50, by + 150, 100, 55);
+    vdCtx.strokeStyle = '#8b6b3a';
+    vdCtx.lineWidth = 2;
+    vdCtx.strokeRect(bx - 50, by + 150, 100, 55);
+    // Characters in basket
+    vdCtx.font = '28px serif';
+    vdCtx.textAlign = 'center';
+    vdCtx.fillText('👫', bx, by + 194);
+
+    // Flame
+    flameParticles.push({ x: bx + rnd(-8,8), y: by + 148, vy: rnd(-3,-1), alpha: 0.9, size: rnd(6,14), hue: rnd(20,50) });
+    flameParticles.forEach((p, i) => {
+      p.y += p.vy; p.alpha -= 0.04;
+      if (p.alpha <= 0) { flameParticles.splice(i, 1); return; }
+      vdCtx.globalAlpha = p.alpha;
+      vdCtx.fillStyle = `hsl(${p.hue},100%,60%)`;
+      vdCtx.beginPath(); vdCtx.arc(p.x, p.y, p.size/2, 0, Math.PI*2); vdCtx.fill();
+    });
+    vdCtx.globalAlpha = 1;
+
+    // Balloon body — big colorful stripes
+    const bRad = 90;
+    const stripes = ['#5ba4f5','#8b6be8','#f0d890','#5ba4f5','#ff6b9d','#8b6be8'];
+    stripes.forEach((c, i) => {
+      const angle = (Math.PI / stripes.length) * i;
+      vdCtx.save();
+      vdCtx.translate(bx, by);
+      vdCtx.rotate(angle);
+      vdCtx.fillStyle = c;
+      vdCtx.globalAlpha = 0.85;
+      vdCtx.beginPath();
+      vdCtx.ellipse(0, 0, bRad * 0.3, bRad, 0, 0, Math.PI * 2);
+      vdCtx.fill();
+      vdCtx.restore();
+    });
+    // Balloon outline
+    vdCtx.globalAlpha = 0.9;
+    vdCtx.strokeStyle = 'rgba(255,255,255,0.3)';
+    vdCtx.lineWidth = 2;
+    vdCtx.beginPath(); vdCtx.ellipse(bx, by, bRad, bRad, 0, 0, Math.PI*2); vdCtx.stroke();
+    vdCtx.globalAlpha = 1;
+
+    // Glow
+    const gg = vdCtx.createRadialGradient(bx, by, 0, bx, by, bRad*2);
+    gg.addColorStop(0, 'rgba(240,216,144,0.15)');
+    gg.addColorStop(1, 'transparent');
+    vdCtx.fillStyle = gg;
+    vdCtx.beginPath(); vdCtx.arc(bx, by, bRad*2, 0, Math.PI*2); vdCtx.fill();
+
+    // Text
+    if (balloonY < vdH * 0.5) {
+      vdCtx.globalAlpha = Math.min(1, (vdH*0.5 - balloonY) / 80);
+      vdCtx.font = `300 ${vdW<500?20:28}px Cormorant Garamond`;
+      vdCtx.fillStyle = '#aed6f1';
+      vdCtx.textAlign = 'center';
+      vdCtx.fillText('Poora sheher neeche, tum mere paas 🎈', vdW/2, vdH*0.88);
+      vdCtx.globalAlpha = 1;
+    }
+  }
+  loop();
 }
 
-function startScript() {
-  const el = document.getElementById('scriptText');
-  if (!el) return;
-  el.innerHTML = '';
-  const lines = JANUARY_SCRIPT.split('\n');
-  let i = 0, j = 0;
-  const container = document.createElement('div');
-  el.appendChild(container);
+// ─── SCENE 4: CAR PICKUP ─────────────────────────────────
+function drawScene_Car() {
+  const stars = buildStarfield(160);
+  let carX = -200;
+  let t = 0;
+  let hornShown = false;
+  let hornAlpha = 0;
+  let hornTimer = 0;
 
-  function type() {
-    if (i >= lines.length) {
-      setTimeout(() => {
-        const btn = document.getElementById('scriptNextBtn');
-        if (btn) btn.style.display = 'inline-flex';
-      }, 1000);
-      return;
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
+    if (carX < vdW * 0.35) carX += 3;
+
+    drawNightSky('#04091a','#0d1f4a');
+    stars.forEach(s => { s.a+=s.da; if(s.a>1||s.a<0.05)s.da*=-1; drawStar(s.x,s.y,s.r,s.a); });
+
+    // Road
+    vdCtx.fillStyle = '#111820';
+    vdCtx.fillRect(0, vdH*0.7, vdW, vdH*0.3);
+    vdCtx.strokeStyle = 'rgba(255,220,80,0.4)';
+    vdCtx.setLineDash([40,30]);
+    vdCtx.lineWidth = 4;
+    vdCtx.beginPath(); vdCtx.moveTo(0, vdH*0.78); vdCtx.lineTo(vdW, vdH*0.78); vdCtx.stroke();
+    vdCtx.setLineDash([]);
+
+    // Villa building
+    vdCtx.fillStyle = '#0d1f3a';
+    vdCtx.fillRect(vdW*0.55, vdH*0.3, vdW*0.3, vdH*0.4);
+    vdCtx.fillStyle = '#091428';
+    vdCtx.fillRect(vdW*0.57, vdH*0.28, vdW*0.26, vdH*0.03);
+    // Windows lit
+    for (let r=0;r<3;r++) for(let c=0;c<4;c++) {
+      const lit = Math.random() > 0.4;
+      vdCtx.fillStyle = lit ? 'rgba(255,220,100,0.7)':'rgba(50,80,120,0.3)';
+      vdCtx.fillRect(vdW*0.57+c*vdW*0.065, vdH*0.33+r*vdH*0.09, vdW*0.045, vdH*0.055);
     }
-    if (lines[i] === '') {
-      container.innerHTML += '<br/>';
-      i++; j = 0;
-      setTimeout(type, 60);
-      return;
+    // Villa label
+    vdCtx.font = `bold ${vdW<500?11:14}px Raleway`;
+    vdCtx.fillStyle = 'rgba(174,214,241,0.8)';
+    vdCtx.textAlign = 'center';
+    vdCtx.fillText('Villa 131', vdW*0.7, vdH*0.26);
+
+    // Car body
+    const cy = vdH * 0.655;
+    vdCtx.fillStyle = '#1a3a7c';
+    vdCtx.beginPath();
+    vdCtx.roundRect(carX, cy, 180, 55, 10);
+    vdCtx.fill();
+    // Car top
+    vdCtx.fillStyle = '#2d6bbf';
+    vdCtx.beginPath();
+    vdCtx.roundRect(carX+25, cy-28, 120, 34, 8);
+    vdCtx.fill();
+    // Windows
+    vdCtx.fillStyle = 'rgba(144,202,249,0.5)';
+    vdCtx.beginPath(); vdCtx.roundRect(carX+30,cy-24,50,26,4); vdCtx.fill();
+    vdCtx.beginPath(); vdCtx.roundRect(carX+86,cy-24,50,26,4); vdCtx.fill();
+    // Wheels
+    [carX+28, carX+142].forEach(wx => {
+      vdCtx.fillStyle='#111'; vdCtx.beginPath(); vdCtx.arc(wx,cy+55,20,0,Math.PI*2); vdCtx.fill();
+      vdCtx.fillStyle='#555'; vdCtx.beginPath(); vdCtx.arc(wx,cy+55,10,0,Math.PI*2); vdCtx.fill();
+    });
+    // Headlights
+    const hl = vdCtx.createRadialGradient(carX+180,cy+20,0,carX+180,cy+20,120);
+    hl.addColorStop(0,'rgba(255,255,200,0.6)'); hl.addColorStop(1,'transparent');
+    vdCtx.fillStyle=hl; vdCtx.beginPath(); vdCtx.arc(carX+180,cy+20,120,0,Math.PI*2); vdCtx.fill();
+
+    // Horn
+    if (carX >= vdW * 0.33 && !hornShown) { hornShown=true; hornTimer=120; }
+    if (hornTimer > 0) {
+      hornAlpha = Math.min(1, hornAlpha + 0.05);
+      hornTimer--;
+      vdCtx.globalAlpha = hornAlpha;
+      vdCtx.font = `${vdW<500?28:40}px serif`;
+      vdCtx.textAlign = 'center';
+      vdCtx.fillText('📯', carX+90, cy-50);
+      vdCtx.font = `300 ${vdW<500?16:22}px Cormorant Garamond`;
+      vdCtx.fillStyle='#aed6f1';
+      vdCtx.fillText('Peeeep! Peeeep!', carX+90, cy-90);
+      vdCtx.globalAlpha=1;
     }
-    if (j < lines[i].length) {
-      const old = container.querySelector('.tcursor');
-      if (old) old.remove();
-      container.innerHTML += lines[i][j];
-      const cur = document.createElement('span');
-      cur.className = 'tcursor';
-      cur.textContent = '|';
-      container.appendChild(cur);
-      j++;
-      setTimeout(type, 20);
+
+    // Girl coming out
+    if (carX >= vdW*0.33) {
+      vdCtx.font = `${vdW<500?26:36}px serif`;
+      vdCtx.textAlign='center';
+      vdCtx.fillText('🚶‍♀️', vdW*0.55-30, cy+20);
+    }
+  }
+  loop();
+}
+
+// ─── SCENE 5: HILLS TOP ──────────────────────────────────
+function drawScene_Hills() {
+  const stars = buildStarfield(300);
+  let t = 0;
+  const shootingStars = [];
+
+  function spawnShooter() {
+    shootingStars.push({ x:rnd(vdW*0.2,vdW), y:rnd(0,vdH*0.3), vx:rnd(-6,-3), vy:rnd(2,5), len:rnd(80,180), alpha:1 });
+  }
+  for(let i=0;i<3;i++) spawnShooter();
+
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
+
+    // Deep space sky
+    const g = vdCtx.createLinearGradient(0,0,0,vdH);
+    g.addColorStop(0,'#000208'); g.addColorStop(0.6,'#030d1f'); g.addColorStop(1,'#060f1a');
+    vdCtx.fillStyle=g; vdCtx.fillRect(0,0,vdW,vdH);
+
+    // Nebula
+    const ng = vdCtx.createRadialGradient(vdW*0.3,vdH*0.2,0,vdW*0.3,vdH*0.2,vdW*0.4);
+    ng.addColorStop(0,'rgba(45,30,100,0.15)'); ng.addColorStop(1,'transparent');
+    vdCtx.fillStyle=ng; vdCtx.fillRect(0,0,vdW,vdH);
+
+    // Stars
+    stars.forEach(s => {
+      s.a+=s.da; if(s.a>1||s.a<0.05) s.da*=-1;
+      drawStar(s.x,s.y*0.75,s.r,s.a);
+    });
+
+    // Shooting stars
+    if (t%70===0) spawnShooter();
+    shootingStars.forEach((s,i)=>{
+      vdCtx.save();
+      vdCtx.globalAlpha=s.alpha;
+      const grad=vdCtx.createLinearGradient(s.x,s.y,s.x-s.vx*(s.len/8),s.y-s.vy*(s.len/8));
+      grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(1,'transparent');
+      vdCtx.strokeStyle=grad; vdCtx.lineWidth=2;
+      vdCtx.beginPath(); vdCtx.moveTo(s.x,s.y); vdCtx.lineTo(s.x-s.vx*(s.len/8),s.y-s.vy*(s.len/8)); vdCtx.stroke();
+      vdCtx.restore();
+      s.x+=s.vx; s.y+=s.vy; s.alpha-=0.012;
+      if(s.alpha<=0) shootingStars.splice(i,1);
+    });
+
+    // City far below (tiny)
+    vdCtx.save(); vdCtx.scale(1,0.5);
+    vdCtx.translate(0, vdH*0.9);
+    drawCity(0.6);
+    vdCtx.restore();
+
+    // Hills
+    vdCtx.fillStyle='#060f1a';
+    vdCtx.beginPath();
+    vdCtx.moveTo(0, vdH);
+    vdCtx.bezierCurveTo(vdW*0.1,vdH*0.55, vdW*0.3,vdH*0.45, vdW*0.5,vdH*0.5);
+    vdCtx.bezierCurveTo(vdW*0.7,vdH*0.55, vdW*0.9,vdH*0.45, vdW,vdH*0.5);
+    vdCtx.lineTo(vdW,vdH); vdCtx.closePath(); vdCtx.fill();
+
+    // Hill top glow
+    const hg=vdCtx.createRadialGradient(vdW/2,vdH*0.5,0,vdW/2,vdH*0.5,vdW*0.3);
+    hg.addColorStop(0,'rgba(93,164,245,0.08)'); hg.addColorStop(1,'transparent');
+    vdCtx.fillStyle=hg; vdCtx.fillRect(0,0,vdW,vdH);
+
+    // Silhouettes on hilltop
+    const sx = vdW/2, sy = vdH*0.48;
+    vdCtx.font=`${vdW<500?32:44}px serif`;
+    vdCtx.textAlign='center';
+    vdCtx.fillText('👫', sx, sy);
+
+    // Sparkles around them
+    if(t%8===0) {
+      vdParticles.push({x:sx+rnd(-60,60),y:sy+rnd(-60,20),alpha:1,size:rnd(2,5),color:`hsl(${rnd(200,280)},80%,70%)`});
+    }
+    vdParticles.forEach((p,i)=>{
+      p.alpha-=0.02;
+      if(p.alpha<=0){vdParticles.splice(i,1);return;}
+      vdCtx.globalAlpha=p.alpha;
+      vdCtx.fillStyle=p.color;
+      vdCtx.beginPath(); vdCtx.arc(p.x,p.y,p.size,0,Math.PI*2); vdCtx.fill();
+    });
+    vdCtx.globalAlpha=1;
+
+    // "Poora sheher neeche dikh raha hai"
+    vdCtx.font=`300 ${vdW<500?16:22}px Cormorant Garamond`;
+    vdCtx.fillStyle='rgba(174,214,241,0.7)';
+    vdCtx.textAlign='center';
+    vdCtx.fillText('Poora sheher neeche... aur tum mere paas ⛰️', vdW/2, vdH*0.9);
+  }
+  loop();
+}
+
+// ─── SCENE 6: FIREWORKS COUNTDOWN ────────────────────────
+function drawScene_Fireworks() {
+  const stars = buildStarfield(200);
+  const particles = [];
+  let t = 0;
+  let countdownDone = false;
+  let countdownN = 5;
+
+  function launchFirework(tx, ty) {
+    const colors=['#5ba4f5','#8b6be8','#f0d890','#ff6b9d','#90caf9','#aed6f1','#ffffff','#ffaa00'];
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    for(let i=0;i<80;i++){
+      const angle=(Math.PI*2/80)*i + rnd(-0.1,0.1);
+      const speed=rnd(2,7);
+      particles.push({x:tx,y:ty,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,alpha:1,color:col,size:rnd(2,5),trail:[]});
+    }
+  }
+
+  function loop() {
+    vdAnimFrame = requestAnimationFrame(loop);
+    t++;
+
+    vdCtx.fillStyle='rgba(0,2,8,0.18)';
+    vdCtx.fillRect(0,0,vdW,vdH);
+
+    stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0.05)s.da*=-1;drawStar(s.x,s.y,s.r,s.a*0.5);});
+    drawCity(0.3);
+
+    // Launch fireworks
+    if(t<120){
+      if(t%25===0) launchFirework(rnd(vdW*0.1,vdW*0.9), rnd(vdH*0.1,vdH*0.5));
     } else {
-      const old = container.querySelector('.tcursor');
-      if (old) old.remove();
-      container.innerHTML += '<br/>';
-      i++; j = 0;
-      setTimeout(type, 60);
+      if(t%12===0) launchFirework(rnd(vdW*0.05,vdW*0.95), rnd(vdH*0.05,vdH*0.55));
+      if(t%18===0) launchFirework(rnd(vdW*0.05,vdW*0.95), rnd(vdH*0.05,vdH*0.55));
+    }
+
+    particles.forEach((p,i)=>{
+      p.trail.push({x:p.x,y:p.y});
+      if(p.trail.length>8) p.trail.shift();
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.vx*=0.98; p.alpha-=0.016;
+      if(p.alpha<=0){particles.splice(i,1);return;}
+      // Trail
+      p.trail.forEach((tr,ti)=>{
+        const ta=p.alpha*(ti/p.trail.length)*0.4;
+        vdCtx.globalAlpha=ta;
+        vdCtx.fillStyle=p.color;
+        vdCtx.beginPath(); vdCtx.arc(tr.x,tr.y,p.size*0.5,0,Math.PI*2); vdCtx.fill();
+      });
+      vdCtx.globalAlpha=p.alpha;
+      vdCtx.fillStyle=p.color;
+      const gg=vdCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*2);
+      gg.addColorStop(0,p.color); gg.addColorStop(1,'transparent');
+      vdCtx.fillStyle=gg;
+      vdCtx.beginPath(); vdCtx.arc(p.x,p.y,p.size*2,0,Math.PI*2); vdCtx.fill();
+    });
+    vdCtx.globalAlpha=1;
+
+    // Countdown
+    if(t<120 && !countdownDone){
+      const n = Math.ceil((120-t)/24);
+      if(n!==countdownN){ countdownN=n; }
+      if(countdownN>0){
+        const scale=1+(Math.sin(t*0.3)*0.15);
+        vdCtx.save();
+        vdCtx.translate(vdW/2,vdH/2);
+        vdCtx.scale(scale,scale);
+        vdCtx.font=`300 ${vdW<500?80:120}px Cormorant Garamond`;
+        vdCtx.fillStyle=`rgba(255,255,255,${0.8-t/150})`;
+        vdCtx.textAlign='center';
+        vdCtx.fillText(countdownN, 0, 40);
+        vdCtx.restore();
+      }
+    } else if(t===120){
+      countdownDone=true;
+      for(let i=0;i<8;i++) launchFirework(rnd(0,vdW), rnd(0,vdH*0.6));
+    }
+
+    // Happy New Year text after countdown
+    if(countdownDone && t>140){
+      const alpha = Math.min(1,(t-140)/40);
+      vdCtx.globalAlpha=alpha;
+      vdCtx.font=`300 ${vdW<500?22:32}px Cormorant Garamond`;
+      vdCtx.fillStyle='#f0d890';
+      vdCtx.textAlign='center';
+      vdCtx.fillText('🎆 Happy New Year 2027 🎆', vdW/2, vdH*0.5);
+      vdCtx.globalAlpha=1;
+    }
+  }
+  loop();
+}
+
+// ─── SCENE 7: HNY SKY ────────────────────────────────────
+function drawScene_HNY() {
+  const stars = buildStarfield(250);
+  const fireworks = [];
+  let t = 0;
+
+  function launch() {
+    const colors=['#5ba4f5','#8b6be8','#f0d890','#ff6b9d','#aed6f1','#ffffff'];
+    const col=colors[Math.floor(Math.random()*colors.length)];
+    const fx=rnd(vdW*0.05,vdW*0.95), fy=rnd(vdH*0.05,vdH*0.45);
+    for(let i=0;i<60;i++){
+      const a=(Math.PI*2/60)*i;
+      const sp=rnd(2,6);
+      fireworks.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:col,size:rnd(2,4)});
+    }
+  }
+
+  for(let i=0;i<5;i++) launch();
+
+  function loop() {
+    vdAnimFrame=requestAnimationFrame(loop);
+    t++;
+    vdCtx.fillStyle='rgba(0,2,8,0.2)'; vdCtx.fillRect(0,0,vdW,vdH);
+    stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0.05)s.da*=-1;drawStar(s.x,s.y*0.5,s.r,s.a);});
+    if(t%15===0) launch();
+    fireworks.forEach((p,i)=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.alpha-=0.018;
+      if(p.alpha<=0){fireworks.splice(i,1);return;}
+      vdCtx.globalAlpha=p.alpha;
+      const gg=vdCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*2);
+      gg.addColorStop(0,p.color);gg.addColorStop(1,'transparent');
+      vdCtx.fillStyle=gg;
+      vdCtx.beginPath();vdCtx.arc(p.x,p.y,p.size*2,0,Math.PI*2);vdCtx.fill();
+    });
+    vdCtx.globalAlpha=1;
+
+    // The big text — written in sky
+    const textAlpha = Math.min(1, t/50);
+    vdCtx.globalAlpha=textAlpha;
+
+    // Glow behind text
+    const tg=vdCtx.createRadialGradient(vdW/2,vdH*0.42,0,vdW/2,vdH*0.42,vdW*0.4);
+    tg.addColorStop(0,'rgba(240,216,144,0.15)');tg.addColorStop(1,'transparent');
+    vdCtx.fillStyle=tg;vdCtx.fillRect(0,0,vdW,vdH);
+
+    vdCtx.font=`300 ${vdW<500?36:60}px Dancing Script`;
+    vdCtx.fillStyle='#f0d890';
+    vdCtx.textAlign='center';
+    vdCtx.shadowColor='rgba(240,216,144,0.8)';
+    vdCtx.shadowBlur=30;
+    vdCtx.fillText('Happy New Year', vdW/2, vdH*0.4);
+    vdCtx.font=`300 ${vdW<500?50:80}px Dancing Script`;
+    vdCtx.fillStyle='#5ba4f5';
+    vdCtx.shadowColor='rgba(93,164,245,0.9)';
+    vdCtx.shadowBlur=40;
+    vdCtx.fillText('2027', vdW/2, vdH*0.4+70);
+    vdCtx.font=`300 ${vdW<500?16:24}px Cormorant Garamond`;
+    vdCtx.fillStyle='#c3aef0';
+    vdCtx.shadowBlur=10;
+    vdCtx.fillText('Yeh saal sirf tumhara hai, Khushi 💙', vdW/2, vdH*0.4+120);
+    vdCtx.shadowBlur=0;
+    vdCtx.globalAlpha=1;
+  }
+  loop();
+}
+
+// ─── SCENE 8: LETTER ─────────────────────────────────────
+function drawScene_Letter() {
+  const stars=buildStarfield(150);
+  let t=0;
+
+  function loop(){
+    vdAnimFrame=requestAnimationFrame(loop);
+    t++;
+    drawNightSky('#000510','#04091a');
+    stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0.05)s.da*=-1;drawStar(s.x,s.y,s.r,s.a*0.6);});
+    // Soft glow
+    const g=vdCtx.createRadialGradient(vdW/2,vdH/2,0,vdW/2,vdH/2,vdW*0.5);
+    g.addColorStop(0,'rgba(45,107,191,0.08)');g.addColorStop(1,'transparent');
+    vdCtx.fillStyle=g;vdCtx.fillRect(0,0,vdW,vdH);
+  }
+  loop();
+
+  // Show letter overlay
+  const letter=document.getElementById('vdLetter');
+  if(letter){
+    letter.style.display='flex';
+    const textEl=document.getElementById('vdLetterText');
+    if(textEl) typeVDLetter(textEl, JANUARY_SCRIPT);
+  }
+}
+
+function typeVDLetter(el, text){
+  el.innerHTML='';
+  const lines=text.split('\n');
+  let i=0,j=0;
+  const c=document.createElement('div');
+  el.appendChild(c);
+  function type(){
+    if(i>=lines.length){
+      setTimeout(()=>setVDNext(true),1000);
+      return;
+    }
+    if(lines[i]===''){c.innerHTML+='<br/>';i++;j=0;setTimeout(type,55);return;}
+    if(j<lines[i].length){
+      const old=c.querySelector('.tcursor');if(old)old.remove();
+      c.innerHTML+=lines[i][j];
+      const cur=document.createElement('span');cur.className='tcursor';cur.textContent='|';
+      c.appendChild(cur);j++;setTimeout(type,18);
+    } else {
+      const old=c.querySelector('.tcursor');if(old)old.remove();
+      c.innerHTML+='<br/>';i++;j=0;setTimeout(type,55);
     }
   }
   type();
+}
+
+// ─── SCENE 9: CANDLE DINNER ──────────────────────────────
+function drawScene_Dinner() {
+  let t=0;
+  const tableY=vdH*0.55;
+  const flames=[];
+
+  function loop(){
+    vdAnimFrame=requestAnimationFrame(loop);
+    t++;
+
+    // Warm dark bg
+    const g=vdCtx.createRadialGradient(vdW/2,tableY,0,vdW/2,tableY,vdW*0.5);
+    g.addColorStop(0,'rgba(60,20,5,1)');g.addColorStop(0.4,'rgba(20,8,2,1)');g.addColorStop(1,'#000');
+    vdCtx.fillStyle=g;vdCtx.fillRect(0,0,vdW,vdH);
+
+    // Table
+    vdCtx.fillStyle='#2a1505';
+    vdCtx.beginPath();
+    vdCtx.ellipse(vdW/2,tableY,vdW*0.3,vdH*0.08,0,0,Math.PI*2);
+    vdCtx.fill();
+    vdCtx.strokeStyle='rgba(180,120,60,0.4)';
+    vdCtx.lineWidth=2;
+    vdCtx.beginPath();
+    vdCtx.ellipse(vdW/2,tableY,vdW*0.3,vdH*0.08,0,0,Math.PI*2);
+    vdCtx.stroke();
+
+    // Plates
+    [vdW*0.38, vdW*0.62].forEach(px=>{
+      vdCtx.fillStyle='rgba(240,230,210,0.9)';
+      vdCtx.beginPath();vdCtx.ellipse(px,tableY,38,10,0,0,Math.PI*2);vdCtx.fill();
+      vdCtx.strokeStyle='rgba(180,160,120,0.5)';vdCtx.lineWidth=1;
+      vdCtx.beginPath();vdCtx.ellipse(px,tableY,38,10,0,0,Math.PI*2);vdCtx.stroke();
+    });
+
+    // Candles
+    const candlePositions=[vdW*0.44, vdW*0.56];
+    candlePositions.forEach((cx,ci)=>{
+      // Candle body
+      vdCtx.fillStyle='rgba(255,250,240,0.9)';
+      vdCtx.fillRect(cx-5, tableY-50, 10, 40);
+      // Flame flicker
+      const flicker=Math.sin(t*0.3+ci*2)*3;
+      const fg=vdCtx.createRadialGradient(cx,tableY-56+flicker,0,cx,tableY-56+flicker,18);
+      fg.addColorStop(0,'rgba(255,220,50,1)');
+      fg.addColorStop(0.4,'rgba(255,120,20,0.8)');
+      fg.addColorStop(1,'transparent');
+      vdCtx.fillStyle=fg;
+      vdCtx.beginPath();vdCtx.ellipse(cx,tableY-56+flicker,8,16,0,0,Math.PI*2);vdCtx.fill();
+      // Flame glow
+      const flg=vdCtx.createRadialGradient(cx,tableY-56+flicker,0,cx,tableY-56+flicker,50);
+      flg.addColorStop(0,'rgba(255,160,50,0.3)');flg.addColorStop(1,'transparent');
+      vdCtx.fillStyle=flg;
+      vdCtx.beginPath();vdCtx.arc(cx,tableY-56+flicker,50,0,Math.PI*2);vdCtx.fill();
+      // Flame particles
+      flames.push({x:cx+rnd(-3,3),y:tableY-70+flicker,vy:rnd(-2,-0.8),alpha:0.6,size:rnd(2,5),hue:rnd(25,45)});
+    });
+
+    // Flame particles
+    flames.forEach((f,i)=>{
+      f.y+=f.vy;f.alpha-=0.03;
+      if(f.alpha<=0){flames.splice(i,1);return;}
+      vdCtx.globalAlpha=f.alpha;
+      vdCtx.fillStyle=`hsl(${f.hue},100%,65%)`;
+      vdCtx.beginPath();vdCtx.arc(f.x,f.y,f.size/2,0,Math.PI*2);vdCtx.fill();
+    });
+    vdCtx.globalAlpha=1;
+
+    // Rose
+    vdCtx.font='28px serif';vdCtx.textAlign='center';
+    vdCtx.fillText('🌹',vdW/2,tableY-5);
+
+    // Characters
+    vdCtx.font='36px serif';
+    vdCtx.fillText('👨',vdW*0.3,tableY+30);
+    vdCtx.fillText('👩',vdW*0.7,tableY+30);
+
+    // Warm glow on faces
+    const wg=vdCtx.createRadialGradient(vdW/2,tableY-20,0,vdW/2,tableY-20,vdW*0.35);
+    wg.addColorStop(0,'rgba(255,160,50,0.08)');wg.addColorStop(1,'transparent');
+    vdCtx.fillStyle=wg;vdCtx.fillRect(0,0,vdW,vdH);
+
+    vdCtx.font=`300 ${vdW<500?16:20}px Cormorant Garamond`;
+    vdCtx.fillStyle='rgba(240,216,144,0.6)';
+    vdCtx.textAlign='center';
+    vdCtx.fillText('Yeh raat hamesha yaad rahegi... 🕯️', vdW/2, vdH*0.88);
+  }
+  loop();
+}
+
+// ─── SCENE 10: ENDING ────────────────────────────────────
+function drawScene_End() {
+  const stars=buildStarfield(180);
+  let t=0;
+  let carX=vdW*0.3;
+  const particles=[];
+
+  function loop(){
+    vdAnimFrame=requestAnimationFrame(loop);
+    t++;
+
+    drawNightSky('#04091a','#060f1a');
+    stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0.05)s.da*=-1;drawStar(s.x,s.y,s.r,s.a);});
+
+    // Road
+    vdCtx.fillStyle='#111820';vdCtx.fillRect(0,vdH*0.72,vdW,vdH*0.28);
+    vdCtx.strokeStyle='rgba(255,220,80,0.3)';vdCtx.setLineDash([40,30]);vdCtx.lineWidth=3;
+    vdCtx.beginPath();vdCtx.moveTo(0,vdH*0.8);vdCtx.lineTo(vdW,vdH*0.8);vdCtx.stroke();
+    vdCtx.setLineDash([]);
+
+    // Villa
+    vdCtx.fillStyle='#0d1f3a';vdCtx.fillRect(vdW*0.55,vdH*0.3,vdW*0.3,vdH*0.42);
+    for(let r=0;r<3;r++) for(let c=0;c<4;c++){
+      vdCtx.fillStyle='rgba(255,220,100,0.6)';
+      vdCtx.fillRect(vdW*0.57+c*vdW*0.065,vdH*0.33+r*vdH*0.09,vdW*0.045,vdH*0.055);
+    }
+    vdCtx.font=`bold ${vdW<500?11:14}px Raleway`;
+    vdCtx.fillStyle='rgba(174,214,241,0.9)';vdCtx.textAlign='center';
+    vdCtx.fillText('Villa 131',vdW*0.7,vdH*0.27);
+
+    // Fireworks in sky
+    if(t%30===0){
+      const col=['#5ba4f5','#8b6be8','#f0d890','#ff6b9d'][Math.floor(Math.random()*4)];
+      for(let i=0;i<40;i++){
+        const a=(Math.PI*2/40)*i;const sp=rnd(2,5);
+        particles.push({x:rnd(0,vdW),y:rnd(0,vdH*0.3),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:col,size:rnd(2,4)});
+      }
+    }
+    particles.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.alpha-=0.02;
+      if(p.alpha<=0){particles.splice(i,1);return;}
+      vdCtx.globalAlpha=p.alpha;vdCtx.fillStyle=p.color;
+      vdCtx.beginPath();vdCtx.arc(p.x,p.y,p.size,0,Math.PI*2);vdCtx.fill();
+    });
+    vdCtx.globalAlpha=1;
+
+    // Car parked
+    const cy=vdH*0.655;
+    vdCtx.fillStyle='#1a3a7c';
+    vdCtx.beginPath();vdCtx.roundRect(carX,cy,180,55,10);vdCtx.fill();
+    vdCtx.fillStyle='#2d6bbf';
+    vdCtx.beginPath();vdCtx.roundRect(carX+25,cy-28,120,34,8);vdCtx.fill();
+    [carX+28,carX+142].forEach(wx=>{
+      vdCtx.fillStyle='#111';vdCtx.beginPath();vdCtx.arc(wx,cy+55,20,0,Math.PI*2);vdCtx.fill();
+      vdCtx.fillStyle='#555';vdCtx.beginPath();vdCtx.arc(wx,cy+55,10,0,Math.PI*2);vdCtx.fill();
+    });
+
+    // Girl near villa door
+    vdCtx.font='36px serif';vdCtx.textAlign='center';
+    vdCtx.fillText('🚶‍♀️',vdW*0.52,vdH*0.69);
+    vdCtx.fillText('👨',carX+90,cy-10);
+
+    // Final text
+    const fa=Math.min(1,t/60);
+    vdCtx.globalAlpha=fa;
+    vdCtx.font=`300 ${vdW<500?20:28}px Cormorant Garamond`;
+    vdCtx.fillStyle='#aed6f1';vdCtx.textAlign='center';
+    vdCtx.fillText('Happy New Year Khushi 🎆❤️',vdW/2,vdH*0.18);
+    vdCtx.font=`300 ${vdW<500?14:18}px Cormorant Garamond`;
+    vdCtx.fillStyle='rgba(139,107,232,0.8)';
+    vdCtx.fillText('Next year — AIIA ke gate se pick karunga 🙏🤞',vdW/2,vdH*0.18+40);
+    vdCtx.globalAlpha=1;
+  }
+  loop();
+
+  // Show ending overlay after 5s
+  setTimeout(()=>{
+    if(vdAnimFrame) cancelAnimationFrame(vdAnimFrame);
+    const ending=document.getElementById('vdEnding');
+    if(ending) ending.style.display='flex';
+  },6000);
 }
 
 // ============================================================
@@ -610,6 +1351,7 @@ function goTo(num) {
 
     if (HERO_PHOTO_PAGES.includes(num)) setTimeout(() => runHeroPageAnim(num), 300);
     if (VIDEO_PAGES.includes(num)) setTimeout(() => runVideoPageAnim(num), 300);
+    if (num === 'jan') setTimeout(() => startVirtualDate(), 400);
 
     // Funny popup
     if ([6, 8, 26].includes(num) && Math.random() > 0.4) setTimeout(showFunny, 4000);

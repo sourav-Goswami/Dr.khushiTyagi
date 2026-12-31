@@ -996,125 +996,35 @@
      JANUARY CONTENT — VIRTUAL DATE
 ═══════════════════════════════ -->
 <section class="page" id="page-jan">
-  <div class="date-wrap" id="dateWrap">
+  <!-- Master canvas for all scenes -->
+  <canvas id="sceneCanvas"></canvas>
 
-    <!-- SCENE 1: INTRO -->
-    <div class="date-scene active" id="scene-1">
-      <div class="scene-bg" style="background:radial-gradient(ellipse at center, #0d1f4a 0%, #04091a 100%)"></div>
-      <div class="scene-content">
-        <div class="scene-time">🕛 31 December — Raat 11:58</div>
-        <div class="scene-location">📍 Crossing Republic, Shrishti Society</div>
-        <div class="scene-text" id="sceneText1"></div>
-        <button class="scene-btn" onclick="nextScene(2)">Aage Chalo →</button>
+  <!-- UI Layer -->
+  <div class="vd-ui" id="vdUI">
+
+    <!-- Back button -->
+    <button class="vd-back" onclick="goTo(33)">← Wapas</button>
+
+    <!-- Scene label -->
+    <div class="vd-label" id="vdLabel"></div>
+
+    <!-- Letter overlay (scene 7 only) -->
+    <div class="vd-letter" id="vdLetter" style="display:none">
+      <div class="vd-letter-inner">
+        <div class="vd-letter-icon">🧎</div>
+        <div class="vd-letter-text" id="vdLetterText"></div>
       </div>
     </div>
 
-    <!-- SCENE 2: BLUE ORCHID RAIN -->
-    <div class="date-scene" id="scene-2">
-      <div class="scene-bg orchid-bg"></div>
-      <div class="orchid-rain" id="orchidRain"></div>
-      <div class="scene-content">
-        <div class="scene-time">🌸 Blue Orchid ki Baarish</div>
-        <div class="scene-text" id="sceneText2"></div>
-        <button class="scene-btn" onclick="nextScene(3)">Aage Chalo →</button>
-      </div>
-    </div>
+    <!-- Next button -->
+    <button class="vd-next" id="vdNext" onclick="advanceScene()" style="opacity:0;pointer-events:none">Aage Chalo →</button>
 
-    <!-- SCENE 3: HOT AIR BALLOON -->
-    <div class="date-scene" id="scene-3">
-      <div class="scene-bg" style="background:linear-gradient(180deg, #0a0a2e 0%, #1a0a3e 50%, #04091a 100%)"></div>
-      <div class="balloon-anim" id="balloon">🎈</div>
-      <div class="scene-content">
-        <div class="scene-time">🎈 Aag Wala Balloon</div>
-        <div class="scene-text" id="sceneText3"></div>
-        <button class="scene-btn" onclick="nextScene(4)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 4: VILLA PICKUP -->
-    <div class="date-scene" id="scene-4">
-      <div class="scene-bg" style="background:linear-gradient(180deg, #04091a 0%, #0d1f4a 100%)"></div>
-      <div class="scene-content">
-        <div class="scene-time">🚗 Villa 131 — Pickup</div>
-        <div class="scene-location">📍 Shrishti Society, Villa 131</div>
-        <div class="scene-text" id="sceneText4"></div>
-        <button class="scene-btn" onclick="nextScene(5)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 5: HILLS TOP -->
-    <div class="date-scene" id="scene-5">
-      <div class="scene-bg" style="background:linear-gradient(180deg, #000510 0%, #0a1628 60%, #04091a 100%)"></div>
-      <div class="stars-scene" id="starsScene"></div>
-      <div class="scene-content">
-        <div class="scene-time">⛰️ Hills ka Top</div>
-        <div class="scene-text" id="sceneText5"></div>
-        <button class="scene-btn" onclick="nextScene(6)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 6: FIREWORKS -->
-    <div class="date-scene" id="scene-6">
-      <div class="scene-bg" style="background:#000510"></div>
-      <canvas class="fireworks-canvas" id="fireworksCanvas"></canvas>
-      <div class="scene-content">
-        <div class="scene-time">🎆 Naye Saal ka Aagaz</div>
-        <div class="scene-text" id="sceneText6"></div>
-        <button class="scene-btn" onclick="nextScene(7)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 7: HAPPY NEW YEAR SKY -->
-    <div class="date-scene" id="scene-7">
-      <div class="scene-bg" style="background:#000510"></div>
-      <div class="hny-sky" id="hnySky">
-        <div class="hny-text">Happy New Year 2027 🎆</div>
-      </div>
-      <div class="scene-content">
-        <div class="scene-time">✨ 1 January 2027</div>
-        <div class="scene-text" id="sceneText7"></div>
-        <button class="scene-btn" onclick="nextScene(8)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 8: SCRIPT — GHUTNE PE BAITH KE -->
-    <div class="date-scene" id="scene-8">
-      <div class="scene-bg" style="background:radial-gradient(ellipse at center, #0d1f4a 0%, #04091a 100%)"></div>
-      <div class="scene-content script-scene">
-        <div class="scene-time">💌 Sourav ne kuch kehna hai...</div>
-        <div class="sourav-knee">🧎</div>
-        <div class="script-text" id="scriptText"></div>
-        <button class="scene-btn" id="scriptNextBtn" onclick="nextScene(9)" style="display:none">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 9: CANDLE LIGHT DINNER -->
-    <div class="date-scene" id="scene-9">
-      <div class="scene-bg" style="background:radial-gradient(ellipse at 50% 80%, #1a0a05 0%, #04091a 100%)"></div>
-      <div class="candles-dinner">
-        <span class="dinner-candle">🕯️</span>
-        <span class="dinner-table">🍽️</span>
-        <span class="dinner-candle">🕯️</span>
-      </div>
-      <div class="scene-content">
-        <div class="scene-time">🕯️ Candle Light Dinner</div>
-        <div class="scene-text" id="sceneText9"></div>
-        <button class="scene-btn" onclick="nextScene(10)">Aage Chalo →</button>
-      </div>
-    </div>
-
-    <!-- SCENE 10: DROP + ENDING -->
-    <div class="date-scene" id="scene-10">
-      <div class="scene-bg" style="background:linear-gradient(180deg, #04091a 0%, #0d1f4a 100%)"></div>
-      <div class="scene-content">
-        <div class="scene-time">🌙 Ghar Wapas</div>
-        <div class="scene-location">📍 Villa 131, Shrishti Society</div>
-        <div class="scene-text" id="sceneText10"></div>
-        <div class="ending-msg" id="endingMsg" style="display:none">
-          <p class="ending-line">Happy New Year Khushi 🎆❤️</p>
-          <p class="ending-sub">Next year yahan se nahi...<br/>AIIA ke gate se pick karunga 🙏🤞💙</p>
-          <button class="scene-btn" onclick="goTo(32)">Back to Our Story 💙</button>
-        </div>
+    <!-- Ending screen -->
+    <div class="vd-ending" id="vdEnding" style="display:none">
+      <div class="vd-ending-inner">
+        <p class="vd-ending-line">Happy New Year Khushi 🎆❤️</p>
+        <p class="vd-ending-sub">Next year yahan se nahi...<br/>AIIA ke gate se pick karunga 🙏🤞💙</p>
+        <button class="scene-btn" onclick="goTo(33)">Back to Our Story 💙</button>
       </div>
     </div>
 
