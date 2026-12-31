@@ -338,6 +338,10 @@ function formatCountdown(ms) {
   return `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
 }
 
+// TESTING MODE — January always unlocked, no timer
+// To lock again: change TESTING_MODE to false
+const TESTING_MODE = true;
+
 function updateCountdowns() {
   const now = new Date();
   for (let i = 2; i <= 12; i++) {
@@ -359,7 +363,12 @@ function updateCountdowns() {
       const lockEl = box.querySelector('.month-lock');
       if (lockEl) lockEl.style.display = 'none';
     } else {
-      el.textContent = formatCountdown(diff);
+      // Show countdown only if not testing
+      if (!TESTING_MODE) {
+        el.textContent = formatCountdown(diff);
+      } else {
+        el.textContent = 'Coming Soon...';
+      }
     }
   }
 }
@@ -584,7 +593,7 @@ function startScript() {
 // ============================================================
 //  PAGE NAVIGATION
 // ============================================================
-let currentPage = 1;
+let currentPage = 33;
 
 function goTo(num) {
   if (num === currentPage) return;
