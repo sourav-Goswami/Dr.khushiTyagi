@@ -9,7 +9,7 @@
   --soft:#b8d4f0;--muted:#6a92c8;
 }
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;font-weight:300;overflow:hidden;height:100vh;width:100vw}
+body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;font-weight:300;overflow-x:hidden;min-height:100vh;width:100vw}
 
 /* ============================================================
    GALAXY & PARTICLES
@@ -22,8 +22,54 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 /* ============================================================
    PAGES
    ============================================================ */
-.page{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1s cubic-bezier(.4,0,.2,1);overflow-y:auto;overflow-x:hidden;padding:24px 16px 40px}
+.page{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  opacity:0;pointer-events:none;
+  transition:opacity 1s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;overflow-x:hidden;
+  padding:24px 16px 100px;
+  -webkit-overflow-scrolling:touch;
+}
 .page.active{opacity:1;pointer-events:all}
+
+/* ── PAGE NAV BAR (bottom) ── */
+.page-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;
+  padding:12px 20px 16px;
+  background:linear-gradient(to top,rgba(4,9,26,0.95),rgba(4,9,26,0.6),transparent);
+  backdrop-filter:blur(4px);
+}
+.pnav-btn{
+  padding:10px 24px;
+  border-radius:50px;
+  border:1px solid rgba(93,164,245,0.25);
+  background:rgba(7,14,36,0.8);
+  color:var(--muted);
+  font-family:'Raleway',sans-serif;
+  font-weight:300;
+  font-size:0.8rem;
+  letter-spacing:1.5px;
+  cursor:pointer;
+  transition:all 0.3s;
+  backdrop-filter:blur(10px);
+}
+.pnav-btn:hover{border-color:var(--blue4);color:var(--white);background:rgba(45,107,191,0.2)}
+.pnav-btn.active-btn{
+  border-color:rgba(93,164,245,0.5);
+  background:rgba(45,107,191,0.2);
+  color:var(--blue4);
+}
+.pnav-btn.open-btn{
+  border-color:rgba(139,107,232,0.5);
+  color:var(--orchid2);
+  background:rgba(139,107,232,0.15);
+}
+.pnav-btn.open-btn:hover{background:rgba(139,107,232,0.3)}
 
 /* ============================================================
    PAGE 1 — ARE YOU READY
@@ -472,7 +518,7 @@ body{background:var(--bg);color:var(--white);font-family:'Raleway',sans-serif;fo
 .video-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .video-item{border-radius:16px;overflow:hidden;border:1px solid rgba(93,164,245,.15);background:rgba(7,14,36,.6);transition:border-color .3s,box-shadow .3s}
 .video-item:hover{border-color:rgba(93,164,245,.35);box-shadow:0 0 30px rgba(45,107,191,.2)}
-.vid-player{width:100%;display:block;border-radius:14px 14px 0 0;max-height:200px;object-fit:cover;background:#0a1628}
+.vid-player{width:100%;display:block;border-radius:14px 14px 0 0;max-height:220px;object-fit:cover;background:#0a1628;cursor:pointer}
 .vid-caption{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--soft);text-align:center;padding:10px;background:rgba(13,31,74,.4)}
 .video-item:last-child:nth-child(odd){grid-column:span 2}
 

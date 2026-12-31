@@ -1335,9 +1335,17 @@ function drawScene_End() {
 }
 
 // ============================================================
-//  PAGE NAVIGATION
+//  PAGE NAVIGATION — with Back | Open | Continue nav bar
 // ============================================================
 let currentPage = 33;
+
+// Pages that have "Open" content (virtual date etc)
+const OPEN_PAGES = {
+  'jan': { label: 'Open Date Night 🎆' },
+};
+
+// Pages that are just content (no special open)
+// All other pages show Back + Continue only
 
 function goTo(num) {
   if (num === currentPage) return;
@@ -1345,7 +1353,7 @@ function goTo(num) {
   const to   = document.getElementById('page-' + num);
   if (!to) return;
 
-  from.classList.remove('active');
+  if (from) from.classList.remove('active');
 
   setTimeout(() => {
     to.classList.add('active');
@@ -1353,25 +1361,103 @@ function goTo(num) {
     burstParticles(5);
 
     if (HERO_PHOTO_PAGES.includes(num)) setTimeout(() => runHeroPageAnim(num), 300);
-    if (VIDEO_PAGES.includes(num)) setTimeout(() => runVideoPageAnim(num), 300);
-    if (num === 'jan') setTimeout(() => startVirtualDate(), 400);
+    if (VIDEO_PAGES.includes(num))      setTimeout(() => runVideoPageAnim(num), 300);
+    if (num === 'jan')                  setTimeout(() => startVirtualDate(), 400);
 
     // Funny popup
     if ([6, 8, 26].includes(num) && Math.random() > 0.4) setTimeout(showFunny, 4000);
 
+    // Update nav bar
+    updateNavBar(num);
+
   }, 80);
 
   currentPage = num;
+  pageHistory.push(num);
+}
+
+function updateNavBar(pageNum) {
+  const nav = document.getElementById('pageNavBar');
+  if (!nav) return;
+
+  // Clear
+  nav.innerHTML = '';
+
+  // Back button — always (except page 33 which is first)
+  if (pageNum !== 33) {
+    const backBtn = document.createElement('button');
+    backBtn.className = 'pnav-btn';
+    backBtn.textContent = '← Back';
+    backBtn.onclick = () => goBack();
+    nav.appendChild(backBtn);
+  }
+
+  // Open button — only for special pages
+  if (OPEN_PAGES[pageNum]) {
+    const openBtn = document.createElement('button');
+    openBtn.className = 'pnav-btn open-btn';
+    openBtn.textContent = OPEN_PAGES[pageNum].label;
+    openBtn.onclick = () => openSpecial(pageNum);
+    nav.appendChild(openBtn);
+  }
+
+  // Continue button — always (except final page)
+  const nextPageNum = getNextPage(pageNum);
+  if (nextPageNum !== null) {
+    const contBtn = document.createElement('button');
+    contBtn.className = 'pnav-btn active-btn';
+    contBtn.textContent = 'Continue →';
+    contBtn.onclick = () => goTo(nextPageNum);
+    nav.appendChild(contBtn);
+  }
+}
+
+// Page order map
+const PAGE_ORDER = [
+  33, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+  16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+  '29b', '29c', '29d', 30, 31, 32, 'jan'
+];
+
+let pageHistory = [33];
+
+function getNextPage(curr) {
+  const idx = PAGE_ORDER.indexOf(curr);
+  if (idx === -1 || idx >= PAGE_ORDER.length - 1) return null;
+  return PAGE_ORDER[idx + 1];
+}
+
+function goBack() {
+  if (pageHistory.length > 1) {
+    pageHistory.pop();
+    const prev = pageHistory[pageHistory.length - 1];
+    goTo(prev);
+  }
+}
+
+function openSpecial(pageNum) {
+  if (pageNum === 33) goTo('jan');
+}
+
+// Override goTo to track history
+const _origGoTo = goTo;
+function goToWithHistory(num) {
+  pageHistory.push(num);
+  _origGoTo(num);
 }
 
 // Keyboard nav
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT')) {
-    const active = document.querySelector('.page.active');
-    if (!active) return;
-    const btn = active.querySelector('.hero-next-btn, .next-btn, .cta-btn, .ready-yes');
-    if (btn && btn.style.pointerEvents !== 'none') btn.click();
+    const next = getNextPage(currentPage);
+    if (next !== null) goTo(next);
   }
+  if (e.key === 'ArrowLeft') goBack();
+});
+
+// Init nav bar on load
+document.addEventListener('DOMContentLoaded', () => {
+  updateNavBar(33);
 });
 
 // ============================================================
